@@ -85,4 +85,50 @@ class Utilisateur
         }
         return strtotime($this->bloque_jusqua) > time();
     }
+
+    public static function creerJeton($db, $id, $type, $dureeMinutes)
+    {
+        $jeton = bin2hex(random_bytes(16));
+        $expire = date('Y-m-d H:i:s', time() + ($dureeMinutes * 60));
+        $sql = 'UPDATE utilisateur SET jeton = :jeton, jeton_type = :type, jeton_expire_le = :expire WHERE id = :id';
+        $stmt = $db->prepare($sql);
+        $stmt->execute([
+            ':jeton' => $jeton,
+            ':type' => $type,
+            ':expire' => $expire,
+            ':id' => $id,
+        ]);
+        return $jeton;
+    }
+
+    public static function trouverParJeton($db, $jeton, $type)
+    {
+        $sql = 'SELECT * FROM utilisateur WHERE jeton = :jeton AND jeton_type = :type';
+        $stmt = $db->prepare($sql);
+        $stmt->execute([':jeton' => $jeton, ':type' => $type]);
+        $stmt->setFetchMode(PDO::FETCH_CLASS, self::class);
+        $user = $stmt->fetch();
+        if ($user === false) {
+            return null;
+        }
+        if (empty($user->jeton_expire_le) || strtotime($user->jeton_expire_le) < time()) {
+            return null;
+        }
+        return $user;
+    }
+
+    public static function marquerEmailVerifie($db, $id)
+    {
+        $sql = "UPDATE utilisateur SET email_verifie_le = datetime('now'), jeton = NULL, jeton_type = NULL, jeton_expire_le = NULL WHERE id = :id";
+        $stmt = $db->prepare($sql);
+        $stmt->execute([':id' => $id]);
+    }
+
+    public static function changerMotDePasse($db, $id, $nouveau)
+    {
+        $hash = password_hash($nouveau, PASSWORD_DEFAULT);
+        $sql = 'UPDATE utilisateur SET mot_de_passe = :mot_de_passe, jeton = NULL, jeton_type = NULL, jeton_expire_le = NULL WHERE id = :id';
+        $stmt = $db->prepare($sql);
+        $stmt->execute([':mot_de_passe' => $hash, ':id' => $id]);
+    }
 }

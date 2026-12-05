@@ -190,10 +190,10 @@ Flight::route('GET /livres/ajouter', [LivreController::class, 'formulaireAjout']
 ```
 
 A5. Vérification d'e-mail et mot de passe oublié (mercredi et jeudi)
-- [ ] Créer le lien à usage unique
-    - [ ] Générer un code impossible à deviner (jeton) avec random_bytes()
-    - [ ] Enregistrer son type (vérification ou mot de passe) et son heure d'expiration
-    - [ ] Écrire le lien dans un fichier de suivi (log) au lieu d'envoyer un vrai e-mail
+- [x] Créer le lien à usage unique
+    - [x] Générer un code impossible à deviner (jeton) avec random_bytes()
+    - [x] Enregistrer son type (vérification ou mot de passe) et son heure d'expiration
+    - [x] Écrire le lien dans un fichier de suivi (log) au lieu d'envoyer un vrai e-mail
 - [ ] Vérifier l'adresse e-mail
     - [ ] À l'ouverture du lien, contrôler le jeton puis marquer l'e-mail comme vérifié
 - [ ] Gérer le mot de passe oublié
