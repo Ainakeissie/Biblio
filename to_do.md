@@ -235,16 +235,16 @@ class ProfilController {
 Travailler dans la branche feature/livres (une copie de travail séparée). Tant que la connexion n'est pas prête, ajouter $_SESSION['role'] = 'admin'; pour faire semblant d'être admin. Retirer cette ligne avant la fusion.
 
 K1. Préparer les livres 
-- [ ] Créer des livres d'essai
-    - [ ] Dans database/seed.sql, écrire au moins 30 livres de catégories différentes
-    - [ ] Charger ce fichier dans la base
+- [x] Créer des livres d'essai
+    - [x] Dans database/seed.sql, écrire au moins 30 livres de catégories différentes
+    - [x] Charger ce fichier dans la base
 - [ ] Écrire les requêtes SQL dans app/models/Livre.php
-    - [ ] Lister et compter les livres
-    - [ ] Trouver un livre par son numéro (id)
-    - [ ] Ajouter et modifier un livre
-    - [ ] Archiver et restaurer un livre
-    - [ ] Utiliser des requêtes préparées : les valeurs saisies sont envoyées séparément du SQL
-- [ ] Créer LivreController.php, qui reçoit les demandes et choisit la page à afficher
+    - [x] Lister et compter les livres
+    - [x] Trouver un livre par son numéro (id)
+    - [x] Ajouter et modifier un livre
+    - [x] Archiver et restaurer un livre
+    - [x] Utiliser des requêtes préparées : les valeurs saisies sont envoyées séparément du SQL
+- [x] Créer LivreController.php, qui reçoit les demandes et choisit la page à afficher
 
 **Code à écrire (K1)**
 
