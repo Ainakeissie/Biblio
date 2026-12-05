@@ -1,0 +1,62 @@
+<?php
+
+class Livre
+{
+    public int $id;
+    public string $titre;
+    public string $auteur;
+    public ?string $categorie;
+    public ?string $isbn;
+    public ?int $annee;
+    public ?string $description;
+    public ?string $archive_le;
+
+    public static function lister(PDO $db, array $filtres, string $tri = 'titre', string $sens = 'asc', int $page = 1, int $parPage = 10): array
+    {
+        $colonnes = ['titre', 'auteur', 'categorie', 'annee'];
+        if (!in_array($tri, $colonnes, true)) {
+            $tri = 'titre';
+        }
+        $sens = strtolower($sens) === 'desc' ? 'DESC' : 'ASC';
+        $where = 'WHERE archive_le IS NULL';
+        $params = [];
+        if (!empty($filtres['recherche'])) {
+            $where .= ' AND (titre LIKE :recherche OR auteur LIKE :recherche)';
+            $params[':recherche'] = '%' . $filtres['recherche'] . '%';
+        }
+        if (!empty($filtres['categorie'])) {
+            $where .= ' AND categorie = :categorie';
+            $params[':categorie'] = $filtres['categorie'];
+        }
+        $page = max(1, $page);
+        $parPage = max(1, $parPage);
+        $offset = ($page - 1) * $parPage;
+        $sql = "SELECT * FROM livre $where ORDER BY $tri $sens LIMIT :limit OFFSET :offset";
+        $stmt = $db->prepare($sql);
+        foreach ($params as $nom => $valeur) {
+            $stmt->bindValue($nom, $valeur, PDO::PARAM_STR);
+        }
+        $stmt->bindValue(':limit', $parPage, PDO::PARAM_INT);
+        $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_CLASS, self::class);
+    }
+
+    public static function compter(PDO $db, array $filtres): int
+    {
+        $where = 'WHERE archive_le IS NULL';
+        $params = [];
+        if (!empty($filtres['recherche'])) {
+            $where .= ' AND (titre LIKE :recherche OR auteur LIKE :recherche)';
+            $params[':recherche'] = '%' . $filtres['recherche'] . '%';
+        }
+        if (!empty($filtres['categorie'])) {
+            $where .= ' AND categorie = :categorie';
+            $params[':categorie'] = $filtres['categorie'];
+        }
+        $sql = "SELECT COUNT(*) FROM livre $where";
+        $stmt = $db->prepare($sql);
+        $stmt->execute($params);
+        return (int) $stmt->fetchColumn();
+    }
+}
