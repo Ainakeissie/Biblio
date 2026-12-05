@@ -156,10 +156,10 @@ class AuthController {
 ```
 
 A4. Protéger les pages 
-- [ ] Créer trois contrôles (middlewares), exécutés avant d'afficher une page
-    - [ ] AuthMiddleware : un visiteur non connecté est renvoyé vers la connexion
-    - [ ] GestionnaireMiddleware : un membre reçoit « Accès refusé » (erreur 403), le gestionnaire et l'admin passent
-    - [ ] AdminMiddleware : un membre ou un gestionnaire reçoit « Accès refusé » (erreur 403)
+- [x] Créer trois contrôles (middlewares), exécutés avant d'afficher une page
+    - [x] AuthMiddleware : un visiteur non connecté est renvoyé vers la connexion
+    - [x] GestionnaireMiddleware : un membre reçoit « Accès refusé » (erreur 403), le gestionnaire et l'admin passent
+    - [x] AdminMiddleware : un membre ou un gestionnaire reçoit « Accès refusé » (erreur 403)
 - [ ] Les mettre en service
     - [ ] Regrouper les pages à protéger avec Flight::group()
     - [ ] Ajouter dans routes.php un exemple commenté de page réservée à l'admin (par exemple /admin/utilisateurs, prévue au sprint 2), envoyer sur main
