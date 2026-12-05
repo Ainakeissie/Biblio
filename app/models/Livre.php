@@ -118,4 +118,11 @@ class Livre
         $stmt = $db->prepare($sql);
         $stmt->execute([':id' => $id]);
     }
+
+    public static function categories(PDO $db)
+    {
+        $sql = "SELECT DISTINCT categorie FROM livre WHERE archive_le IS NULL AND categorie IS NOT NULL AND categorie <> '' ORDER BY categorie";
+        $stmt = $db->query($sql);
+        return $stmt->fetchAll(PDO::FETCH_COLUMN);
+    }
 }

@@ -7,8 +7,10 @@ class LivreService
         $livres = Livre::lister(Flight::db(), $filtres, $tri, $sens, $page, $parPage);
         $total = Livre::compter(Flight::db(), $filtres);
         $nbPages = max(1, (int) ceil($total / $parPage));
+        $categories = Livre::categories(Flight::db());
         return [
             'livres' => $livres,
+            'categories' => $categories,
             'filtres' => $filtres,
             'tri' => $tri,
             'sens' => $sens,
