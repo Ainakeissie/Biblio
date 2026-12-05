@@ -1,13 +1,18 @@
 <?php
-error_reporting(E_ALL);
-ini_set('display_errors', 1);
-ini_set('display_startup_errors', 1);
 
-session_start();                             
+require __DIR__ . '/../vendor/autoload.php';
 
-require __DIR__.'/../vendor/autoload.php'; 
-require __DIR__.'/../app/config/helpers.php';
-require __DIR__.'/../app/config/routes.php';
-Flight::set('flight.views.path', __DIR__.'/../app/views');
+session_start();
 
-Flight::start();                           
+Flight::path(__DIR__ . '/../app/controllers');
+Flight::path(__DIR__ . '/../app/models');
+Flight::path(__DIR__ . '/../app/middlewares');
+Flight::path(__DIR__ . '/../app/services');
+
+Flight::set('flight.views.path', __DIR__ . '/../app/views');
+
+require __DIR__ . '/../app/config/db.php';
+require __DIR__ . '/../app/config/helpers.php';
+require __DIR__ . '/../app/config/routes.php';
+
+Flight::start();
