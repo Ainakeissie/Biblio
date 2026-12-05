@@ -104,4 +104,18 @@ class Livre
             ':id' => $id,
         ]);
     }
+
+    public static function archiver(PDO $db, int $id)
+    {
+        $sql = "UPDATE livre SET archive_le = datetime('now') WHERE id = :id";
+        $stmt = $db->prepare($sql);
+        $stmt->execute([':id' => $id]);
+    }
+
+    public static function restaurer(PDO $db, int $id)
+    {
+        $sql = 'UPDATE livre SET archive_le = NULL WHERE id = :id';
+        $stmt = $db->prepare($sql);
+        $stmt->execute([':id' => $id]);
+    }
 }
