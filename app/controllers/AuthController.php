@@ -1,0 +1,48 @@
+<?php
+
+class AuthController
+{
+    public static function formulaireInscription()
+    {
+        afficher('auth/inscription', ['titre' => 'Inscription', 'erreurs' => [], 'donnees' => []]);
+    }
+
+    public static function inscrire()
+    {
+        csrfVerifier($_POST['csrf'] ?? '');
+        $nom = trim($_POST['nom'] ?? '');
+        $email = trim($_POST['email'] ?? '');
+        $motDePasse = $_POST['mot_de_passe'] ?? '';
+        $confirmation = $_POST['confirmation'] ?? '';
+        $erreurs = [];
+
+        if ($nom === '') {
+            $erreurs['nom'] = 'Le nom est obligatoire';
+        }
+        if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $erreurs['email'] = 'Email invalide';
+        }
+        if (strlen($motDePasse) < 8) {
+            $erreurs['mot_de_passe'] = 'Le mot de passe doit contenir au moins 8 caracteres';
+        }
+        if ($motDePasse !== $confirmation) {
+            $erreurs['confirmation'] = 'Les mots de passe ne correspondent pas';
+        }
+        if (empty($erreurs['email']) && Utilisateur::trouverParEmail(Flight::db(), $email)) {
+            $erreurs['email'] = 'Cet email est deja utilise';
+        }
+
+        if (!empty($erreurs)) {
+            afficher('auth/inscription', [
+                'titre' => 'Inscription',
+                'erreurs' => $erreurs,
+                'donnees' => ['nom' => $nom, 'email' => $email]
+            ]);
+            return;
+        }
+
+        Utilisateur::creer(Flight::db(), $nom, $email, $motDePasse);
+        flash('succes', 'Inscription reussie');
+        Flight::redirect('/connexion');
+    }
+}

@@ -102,11 +102,11 @@ Flight::map('notFound', function (): void { /* statut 404 + vue erreurs/404 */ }
 ```
 
 A3. Inscription et connexion, branche feature/auth
-- [ ] Créer l'inscription
-    - [ ] Formulaire : nom, e-mail, mot de passe, confirmation
-    - [ ] Refuser un e-mail déjà utilisé ou un mot de passe de moins de 8 caractères
-    - [ ] Enregistrer le mot de passe chiffré de façon irréversible avec password_hash()
-    - [ ] Donner toujours le rôle membre à un nouvel inscrit
+- [x] Créer l'inscription
+    - [x] Formulaire : nom, e-mail, mot de passe, confirmation
+    - [x] Refuser un e-mail déjà utilisé ou un mot de passe de moins de 8 caractères
+    - [x] Enregistrer le mot de passe chiffré de façon irréversible avec password_hash()
+    - [x] Donner toujours le rôle membre à un nouvel inscrit
 - [ ] Créer la connexion et la déconnexion
     - [ ] Vérifier le mot de passe avec password_verify()
     - [ ] Changer l'identifiant de session avec session_regenerate_id(true)
