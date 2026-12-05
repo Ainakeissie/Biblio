@@ -1,6 +1,13 @@
 # Sprint 1 - Gestion de bibliothèque
 ## Contexte
-Application web de gestion d'une petite bibliothèque, en Flight PHP avec SQLite. Elle a deux rôles : admin (bibliothécaire) et membre. L'admin gère les livres, les membres les consultent. Chaque livre a un seul exemplaire. Les emprunts viendront au sprint 2.
+Application web de gestion d'une petite bibliothèque, en Flight PHP avec SQLite. Elle a quatre rôles : visiteur (non connecté), membre, gestionnaire (bibliothécaire) et admin. Le gestionnaire gère les livres, les membres les consultent. L'admin a tous les droits du gestionnaire et gère en plus les comptes et les rôles (la page de gestion des comptes viendra au sprint 2). Chaque livre a un seul exemplaire. Les emprunts viendront au sprint 2.
+
+| Rôle | Valeur dans la base | Droits au sprint 1 |
+|------|---------------------|--------------------|
+| Visiteur | (aucun, non connecté) | Accueil, inscription, connexion, mot de passe oublié |
+| Membre | membre | Visiteur + consulter la liste et les fiches des livres, modifier son profil |
+| Gestionnaire | gestionnaire | Membre + ajouter, modifier, archiver, restaurer les livres, corbeille |
+| Admin | admin | Gestionnaire + droits réservés aux comptes et aux rôles (sprint 2) |
 
 ## Règles communes
 - Une branche par tâche principale. Personne ne code directement sur main.
@@ -13,7 +20,7 @@ Application web de gestion d'une petite bibliothèque, en Flight PHP avec SQLite
     
 | Table | Colonnes |
 |-------|--------------------|
-| utilisateur | id, nom, email (unique), mot_de_passe, role, email_verifie_le, jeton, jeton_type, jeton_expire_le, nb_echecs, bloque_jusqua |
+| utilisateur | id, nom, email (unique), mot_de_passe, role (membre, gestionnaire ou admin), email_verifie_le, jeton, jeton_type, jeton_expire_le, nb_echecs, bloque_jusqua |
 | livre | id, titre, auteur, categorie, isbn (unique), annee, description, archive_le |
 | emprunt | id, utilisateur_id, livre_id, date_emprunt, date_retour_prevue, date_retour |
 
@@ -45,34 +52,14 @@ A2. Préparer la base du projet
 - [x] Connecter l'application à la base SQLite
     - [x] Créer la connexion avec Flight::register() et PDO (l'outil PHP d'accès aux bases)
     - [x] Activer le contrôle des liens entre tables : PRAGMA foreign_keys = ON
-- [ ] Créer l'apparence commune
-    - [x] 1. Indiquer à Flight où sont les pages
-        - [x] Dans public/index.php, avant Flight::start(), ajouter session_start();
-        - [x] Au même endroit, ajouter Flight::set('flight.views.path', __DIR__.'/../app/views');
-        - [x] Toujours avant Flight::start(), charger app/config/helpers.php avec require, avant routes.php
-    - [x] 2. Créer le fichier app/config/helpers.php
-        - [x] Y écrire afficher(), qui place une page dans le modèle commun
-        - [x] Y écrire estAdmin() et idConnecte(), qui lisent la session
-    - [x] 3. Créer le modèle commun app/views/layout.php
-        - [x] Écrire la structure HTML avec un en-tête « Bibliothèque »
-        - [x] Inclure le menu avec require __DIR__.'/partials/menu.php';
-        - [x] Afficher la page demandée avec <?= $contenu ?>
-    - [x] 4. Créer le menu app/views/partials/menu.php
-        - [x] Visiteur : Accueil, Inscription, Connexion
-        - [x] Membre : Accueil, Livres, Profil, Déconnexion
-        - [x] Admin : liens du membre, plus Ajouter un livre et Corbeille
-    - [x] 5. Créer la page d'accueil app/views/accueil.php
-        - [x] Écrire un titre et une phrase de bienvenue 
-        - [x] Dans app/config/routes.php, faire afficher cette page par la route /
-    - [x] 6. Créer la page d'erreur app/views/erreurs/404.php
-        - [x] Écrire « Page introuvable » et un lien vers /
-        - [x] Dans routes.php, la brancher avec Flight::map('notFound', ...)
-    - [x] 7. Vérifier dans le navigateur
-        - [x] / affiche l'accueil avec l'en-tête et le menu 
-        - [x] /nimporte-quoi affiche « Page introuvable »
-- [x] Créer les outils réutilisés 
-    - [x] Une fonction qui affiche un message de succès ou d'erreur une seule fois
-    - [x] Une protection des formulaires (jeton CSRF) : un code secret caché, vérifié à la réception, qui bloque les envois venant d'un autre site
+- [x] Créer l'apparence commune 
+    - [x] Un modèle de page avec en-tête, menu et zone de contenu
+    - [x] Un menu différent pour visiteur, membre, gestionnaire et admin
+    - [x] Une page d'accueil
+    - [x] Une page « Page introuvable » (erreur 404) avec un lien vers l'accueil
+- [ ] Créer les outils réutilisés 
+    - [ ] Une fonction qui affiche un message de succès ou d'erreur une seule fois
+    - [ ] Une protection des formulaires (jeton CSRF) : un code secret caché, vérifié à la réception, qui bloque les envois venant d'un autre site
 
 **Code à écrire (A2)**
 
@@ -103,6 +90,7 @@ function lireFlash(): ?array                    // ['type','message'] puis effac
 function csrfJeton(): string                    // jeton gardé en session
 function csrfVerifier(?string $jeton): void     // arrête avec 403 si faux
 function idConnecte(): ?int
+function estGestionnaire(): bool                // vrai pour gestionnaire et admin
 function estAdmin(): bool
 function afficher(string $vue, array $donnees = []): void  // vue dans layout.php
 
@@ -126,7 +114,7 @@ A3. Inscription et connexion, branche feature/auth
     - [ ] En cas d'erreur, afficher seulement « Identifiants incorrects »
     - [ ] Après 5 essais ratés, bloquer le compte 15 minutes
     - [ ] Déconnecter en vidant la session
-- [ ] Créer un compte admin pour les tests et noter ses accès dans le README
+- [ ] Créer un compte gestionnaire et un compte admin pour les tests et noter leurs accès dans le README
 
 **Code à écrire (A3)**
 
@@ -137,7 +125,7 @@ class Utilisateur {
     public string $nom;
     public string $email;
     public string $mot_de_passe;       // résultat de password_hash()
-    public string $role;               // 'admin' ou 'membre'
+    public string $role;               // 'membre', 'gestionnaire' ou 'admin'
     public ?string $email_verifie_le;
     public ?string $jeton;
     public ?string $jeton_type;        // 'verification' ou 'reinitialisation'
@@ -164,16 +152,17 @@ class AuthController {
 
 // Champs des formulaires : nom, email, mot_de_passe, confirmation, csrf
 // Vues : auth/inscription.php, auth/connexion.php
-// database/creer_admin.php : crée le compte admin de test
+// database/creer_comptes_test.php : crée les comptes gestionnaire et admin de test
 ```
 
 A4. Protéger les pages 
-- [ ] Créer deux contrôles (middlewares), exécutés avant d'afficher une page
+- [ ] Créer trois contrôles (middlewares), exécutés avant d'afficher une page
     - [ ] AuthMiddleware : un visiteur non connecté est renvoyé vers la connexion
-    - [ ] AdminMiddleware : un membre reçoit « Accès refusé » (erreur 403)
+    - [ ] GestionnaireMiddleware : un membre reçoit « Accès refusé » (erreur 403), le gestionnaire et l'admin passent
+    - [ ] AdminMiddleware : un membre ou un gestionnaire reçoit « Accès refusé » (erreur 403)
 - [ ] Les mettre en service
     - [ ] Regrouper les pages à protéger avec Flight::group()
-    - [ ] Ajouter dans routes.php un exemple commenté de page réservée à l'admin, envoyer sur main
+    - [ ] Ajouter dans routes.php un exemple commenté de page réservée à l'admin (par exemple /admin/utilisateurs, prévue au sprint 2), envoyer sur main
 
 **Code à écrire (A4)**
 
@@ -183,14 +172,21 @@ class AuthMiddleware {
     public function before(array $params): void   // non connecté : /connexion puis exit
 }
 
+// app/middlewares/GestionnaireMiddleware.php
+class GestionnaireMiddleware {
+    public function before(array $params): void   // ni gestionnaire ni admin : Flight::halt(403, 'Accès refusé')
+}
+
 // app/middlewares/AdminMiddleware.php
 class AdminMiddleware {
     public function before(array $params): void   // pas admin : Flight::halt(403, 'Accès refusé')
 }
 
-// Exemple dans routes.php
+// Exemples dans routes.php
 Flight::route('GET /livres/ajouter', [LivreController::class, 'formulaireAjout'])
-    ->addMiddleware(AdminMiddleware::class);
+    ->addMiddleware(GestionnaireMiddleware::class);
+// Page réservée à l'admin (sprint 2) :
+// Flight::route('GET /admin/utilisateurs', [...])->addMiddleware(AdminMiddleware::class);
 ```
 
 A5. Vérification d'e-mail et mot de passe oublié (mercredi et jeudi)
@@ -252,19 +248,19 @@ class ProfilController {
 ```
 
 **Tâches de Karl : livres**
-Travailler dans la branche feature/livres (une copie de travail séparée). Tant que la connexion n'est pas prête, ajouter $_SESSION['role'] = 'admin'; pour faire semblant d'être admin. Retirer cette ligne avant la fusion.
+Travailler dans la branche feature/livres (une copie de travail séparée). Tant que la connexion n'est pas prête, ajouter $_SESSION['role'] = 'gestionnaire'; pour faire semblant d'être gestionnaire. Retirer cette ligne avant la fusion.
 
 K1. Préparer les livres 
-- [ ] Créer des livres d'essai
-    - [ ] Dans database/seed.sql, écrire au moins 30 livres de catégories différentes
-    - [ ] Charger ce fichier dans la base
+- [x] Créer des livres d'essai
+    - [x] Dans database/seed.sql, écrire au moins 30 livres de catégories différentes
+    - [x] Charger ce fichier dans la base
 - [ ] Écrire les requêtes SQL dans app/models/Livre.php
-    - [ ] Lister et compter les livres
-    - [ ] Trouver un livre par son numéro (id)
-    - [ ] Ajouter et modifier un livre
-    - [ ] Archiver et restaurer un livre
-    - [ ] Utiliser des requêtes préparées : les valeurs saisies sont envoyées séparément du SQL
-- [ ] Créer LivreController.php, qui reçoit les demandes et choisit la page à afficher
+    - [x] Lister et compter les livres
+    - [x] Trouver un livre par son numéro (id)
+    - [x] Ajouter et modifier un livre
+    - [x] Archiver et restaurer un livre
+    - [x] Utiliser des requêtes préparées : les valeurs saisies sont envoyées séparément du SQL
+- [x] Créer LivreController.php, qui reçoit les demandes et choisit la page à afficher
 
 **Code à écrire (K1)**
 
@@ -332,7 +328,7 @@ K3. Fiche d'un livre, adresse /livres/@id
     - [ ] Un lien « Retour à la liste » qui garde la recherche en cours
 - [ ] Gérer les cas interdits
     - [ ] Livre inexistant ou archivé : page « Page introuvable »
-    - [ ] Boutons Modifier et Archiver visibles par l'admin seulement
+    - [ ] Boutons Modifier et Archiver visibles par le gestionnaire et l'admin seulement
 
 **Code à écrire (K3)**
 
@@ -360,7 +356,7 @@ K4. Ajouter et modifier un livre
 **Code à écrire (K4)**
 
 ```
-// Ajouter dans LivreController (routes admin)
+// Ajouter dans LivreController (routes gestionnaire)
 public static function formulaireAjout(): void          // GET  /livres/ajouter
 public static function ajouter(): void                  // POST /livres/ajouter
 public static function formulaireModif(string $id): void // GET  /livres/@id/modifier
@@ -384,12 +380,12 @@ Archiver, c'est cacher un livre sans l'effacer de la base.
     - [ ] Une page qui liste les livres archivés
     - [ ] Un bouton Restaurer qui vide archive_le
     - [ ] Un message de confirmation après chaque action
-- [ ] Réserver à l'admin l'ajout, la modification, l'archivage et la corbeille avec AdminMiddleware
+- [ ] Réserver au gestionnaire et à l'admin l'ajout, la modification, l'archivage et la corbeille avec GestionnaireMiddleware
 
 **Code à écrire (K5)**
 
 ```
-// Ajouter dans LivreController (routes admin)
+// Ajouter dans LivreController (routes gestionnaire)
 public static function archiver(string $id): void    // POST /livres/@id/archiver
 public static function corbeille(): void             // GET  /livres/corbeille
 public static function restaurer(string $id): void   // POST /livres/@id/restaurer
@@ -408,7 +404,8 @@ k6. Fusion et tests
 | Un membre tape l'adresse d'ajout d'un livre | Accès refusé (403) |
 | Une adresse inexistante est saisie | Page 404 |
 | Un formulaire invalide est envoyé | Erreurs affichées, saisie conservée |
-| L'admin archive puis restaure un livre | Le livre disparaît puis réapparaît |
+| Le gestionnaire archive puis restaure un livre | Le livre disparaît puis réapparaît |
+| L'admin ajoute un livre | Autorisé (l'admin a aussi les droits du gestionnaire) |
 | Un lien de réinitialisation est réutilisé | Lien refusé |
 
-Le sprint est terminé quand ces six scénarios passent sur main après un clone neuf.En cas de retard d'Aina, la vérification d'e-mail passe au sprint 2. 
+Le sprint est terminé quand ces sept scénarios passent sur main après un clone neuf.En cas de retard d'Aina, la vérification d'e-mail passe au sprint 2. 
