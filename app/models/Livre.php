@@ -59,4 +59,19 @@ class Livre
         $stmt->execute($params);
         return (int) $stmt->fetchColumn();
     }
+
+    public static function trouver(PDO $db, int $id, bool $avecArchives = false)
+    {
+        $sql = 'SELECT * FROM livre WHERE id = :id';
+        if (!$avecArchives) {
+            $sql .= ' AND archive_le IS NULL';
+        }
+        $stmt = $db->prepare($sql);
+        $stmt->execute([':id' => $id]);
+        $livre = $stmt->fetchObject(self::class);
+        if ($livre === false) {
+            return null;
+        }
+        return $livre;
+    }
 }
