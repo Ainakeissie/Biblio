@@ -74,4 +74,34 @@ class Livre
         }
         return $livre;
     }
+
+    public static function creer(PDO $db, array $donnees)
+    {
+        $sql = 'INSERT INTO livre (titre, auteur, categorie, isbn, annee, description) VALUES (:titre, :auteur, :categorie, :isbn, :annee, :description)';
+        $stmt = $db->prepare($sql);
+        $stmt->execute([
+            ':titre' => $donnees['titre'],
+            ':auteur' => $donnees['auteur'],
+            ':categorie' => $donnees['categorie'] ?? null,
+            ':isbn' => $donnees['isbn'] ?? null,
+            ':annee' => $donnees['annee'] ?? null,
+            ':description' => $donnees['description'] ?? null,
+        ]);
+        return (int) $db->lastInsertId();
+    }
+
+    public static function modifier(PDO $db, int $id, array $donnees)
+    {
+        $sql = 'UPDATE livre SET titre = :titre, auteur = :auteur, categorie = :categorie, isbn = :isbn, annee = :annee, description = :description WHERE id = :id';
+        $stmt = $db->prepare($sql);
+        $stmt->execute([
+            ':titre' => $donnees['titre'],
+            ':auteur' => $donnees['auteur'],
+            ':categorie' => $donnees['categorie'] ?? null,
+            ':isbn' => $donnees['isbn'] ?? null,
+            ':annee' => $donnees['annee'] ?? null,
+            ':description' => $donnees['description'] ?? null,
+            ':id' => $id,
+        ]);
+    }
 }
