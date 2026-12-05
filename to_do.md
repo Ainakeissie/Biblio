@@ -114,7 +114,7 @@ A3. Inscription et connexion, branche feature/auth
     - [x] En cas d'erreur, afficher seulement « Identifiants incorrects »
     - [x] Après 5 essais ratés, bloquer le compte 15 minutes
     - [x] Déconnecter en vidant la session
-- [ ] Créer un compte gestionnaire et un compte admin pour les tests et noter leurs accès dans le README
+- [x] Créer un compte gestionnaire et un compte admin pour les tests et noter leurs accès dans le README
 
 **Code à écrire (A3)**
 
