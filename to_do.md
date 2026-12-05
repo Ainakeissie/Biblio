@@ -57,9 +57,9 @@ A2. Préparer la base du projet
     - [x] Un menu différent pour visiteur, membre, gestionnaire et admin
     - [x] Une page d'accueil
     - [x] Une page « Page introuvable » (erreur 404) avec un lien vers l'accueil
-- [ ] Créer les outils réutilisés 
-    - [ ] Une fonction qui affiche un message de succès ou d'erreur une seule fois
-    - [ ] Une protection des formulaires (jeton CSRF) : un code secret caché, vérifié à la réception, qui bloque les envois venant d'un autre site
+- [x] Créer les outils réutilisés 
+    - [x] Une fonction qui affiche un message de succès ou d'erreur une seule fois
+    - [x] Une protection des formulaires (jeton CSRF) : un code secret caché, vérifié à la réception, qui bloque les envois venant d'un autre site
 
 **Code à écrire (A2)**
 
