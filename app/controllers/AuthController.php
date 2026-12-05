@@ -45,4 +45,48 @@ class AuthController
         flash('succes', 'Inscription reussie');
         Flight::redirect('/connexion');
     }
+
+    public static function formulaireConnexion()
+    {
+        afficher('auth/connexion', ['titre' => 'Connexion', 'erreur' => '']);
+    }
+
+    public static function connecter()
+    {
+        csrfVerifier($_POST['csrf'] ?? '');
+        $email = trim($_POST['email'] ?? '');
+        $motDePasse = $_POST['mot_de_passe'] ?? '';
+
+        $user = Utilisateur::trouverParEmail(Flight::db(), $email);
+        if ($user && $user->estBloque()) {
+            afficher('auth/connexion', ['titre' => 'Connexion', 'erreur' => 'Compte bloque. Reessayez plus tard.']);
+            return;
+        }
+
+        if (!$user || !password_verify($motDePasse, $user->mot_de_passe)) {
+            if ($user) {
+                Utilisateur::enregistrerEchec(Flight::db(), $user->id);
+            }
+            afficher('auth/connexion', ['titre' => 'Connexion', 'erreur' => 'Identifiants incorrects']);
+            return;
+        }
+
+        Utilisateur::reinitialiserEchecs(Flight::db(), $user->id);
+        session_regenerate_id(true);
+        $_SESSION['user_id'] = $user->id;
+        $_SESSION['role'] = $user->role;
+        Flight::redirect('/');
+    }
+
+    public static function deconnecter()
+    {
+        csrfVerifier($_POST['csrf'] ?? '');
+        $_SESSION = [];
+        if (ini_get('session.use_cookies')) {
+            $params = session_get_cookie_params();
+            setcookie(session_name(), '', time() - 42000, $params['path'], $params['domain'], $params['secure'], $params['httponly']);
+        }
+        session_destroy();
+        Flight::redirect('/connexion');
+    }
 }

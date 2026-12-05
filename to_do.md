@@ -107,13 +107,13 @@ A3. Inscription et connexion, branche feature/auth
     - [x] Refuser un e-mail déjà utilisé ou un mot de passe de moins de 8 caractères
     - [x] Enregistrer le mot de passe chiffré de façon irréversible avec password_hash()
     - [x] Donner toujours le rôle membre à un nouvel inscrit
-- [ ] Créer la connexion et la déconnexion
-    - [ ] Vérifier le mot de passe avec password_verify()
-    - [ ] Changer l'identifiant de session avec session_regenerate_id(true)
-    - [ ] Mémoriser user_id et role dans la session
-    - [ ] En cas d'erreur, afficher seulement « Identifiants incorrects »
-    - [ ] Après 5 essais ratés, bloquer le compte 15 minutes
-    - [ ] Déconnecter en vidant la session
+- [x] Créer la connexion et la déconnexion
+    - [x] Vérifier le mot de passe avec password_verify()
+    - [x] Changer l'identifiant de session avec session_regenerate_id(true)
+    - [x] Mémoriser user_id et role dans la session
+    - [x] En cas d'erreur, afficher seulement « Identifiants incorrects »
+    - [x] Après 5 essais ratés, bloquer le compte 15 minutes
+    - [x] Déconnecter en vidant la session
 - [ ] Créer un compte gestionnaire et un compte admin pour les tests et noter leurs accès dans le README
 
 **Code à écrire (A3)**
