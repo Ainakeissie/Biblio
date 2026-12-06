@@ -356,15 +356,15 @@ private static function valider(array $donnees, ?int $id = null): array  // ['ch
 K5. Archiver et restaurer
 
 Archiver, c'est cacher un livre sans l'effacer de la base.
-- [ ] Archiver
-    - [ ] Demander une confirmation
-    - [ ] Envoyer la demande par un formulaire (POST), jamais par un simple lien
-    - [ ] Noter la date dans la colonne archive_le
-- [ ] Créer la corbeille
-    - [ ] Une page qui liste les livres archivés
-    - [ ] Un bouton Restaurer qui vide archive_le
-    - [ ] Un message de confirmation après chaque action
-- [ ] Réserver à l'admin l'ajout, la modification, l'archivage et la corbeille avec AdminMiddleware
+- [x] Archiver
+    - [x] Demander une confirmation
+    - [x] Envoyer la demande par un formulaire (POST), jamais par un simple lien
+    - [x] Noter la date dans la colonne archive_le
+- [x] Créer la corbeille
+    - [x] Une page qui liste les livres archivés
+    - [x] Un bouton Restaurer qui vide archive_le
+    - [x] Un message de confirmation après chaque action
+- [x] Réserver à l'admin l'ajout, la modification, l'archivage et la corbeille avec AdminMiddleware
 
 **Code à écrire (K5)**
 

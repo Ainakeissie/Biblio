@@ -48,4 +48,9 @@ class LivreService
     {
         return Livre::isbnExiste(Flight::db(), $isbn, $saufId);
     }
+
+    public static function listerArchives()
+    {
+        return Livre::listerArchives(Flight::db());
+    }
 }

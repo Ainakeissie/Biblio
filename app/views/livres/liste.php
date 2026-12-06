@@ -5,6 +5,10 @@
     <title>Livres</title>
 </head>
 <body>
+    <?php if (!empty($_SESSION['flash'])) { ?>
+        <p><?= htmlspecialchars($_SESSION['flash']['message']) ?></p>
+        <?php unset($_SESSION['flash']); ?>
+    <?php } ?>
     <h1>Livres</h1>
 
     <form method="get" action="/livres">

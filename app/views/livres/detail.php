@@ -5,6 +5,10 @@
     <title><?= htmlspecialchars($livre->titre) ?></title>
 </head>
 <body>
+    <?php if (!empty($_SESSION['flash'])) { ?>
+        <p><?= htmlspecialchars($_SESSION['flash']['message']) ?></p>
+        <?php unset($_SESSION['flash']); ?>
+    <?php } ?>
     <h1><?= htmlspecialchars($livre->titre) ?></h1>
 
     <p><strong>Auteur :</strong> <?= htmlspecialchars($livre->auteur) ?></p>

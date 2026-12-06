@@ -5,6 +5,10 @@
     <title><?= htmlspecialchars($titrePage) ?></title>
 </head>
 <body>
+    <?php if (!empty($_SESSION['flash'])) { ?>
+        <p><?= htmlspecialchars($_SESSION['flash']['message']) ?></p>
+        <?php unset($_SESSION['flash']); ?>
+    <?php } ?>
     <h1><?= htmlspecialchars($titrePage) ?></h1>
 
     <form method="post" action="<?= htmlspecialchars($action) ?>">

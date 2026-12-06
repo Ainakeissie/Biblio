@@ -138,4 +138,11 @@ class Livre
         $stmt->execute($params);
         return $stmt->fetchColumn() > 0;
     }
+
+    public static function listerArchives($db)
+    {
+        $sql = 'SELECT * FROM livre WHERE archive_le IS NOT NULL ORDER BY archive_le DESC';
+        $stmt = $db->query($sql);
+        return $stmt->fetchAll(PDO::FETCH_CLASS, self::class);
+    }
 }

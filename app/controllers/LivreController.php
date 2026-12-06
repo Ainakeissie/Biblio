@@ -156,4 +156,34 @@ class LivreController
         }
         return $erreurs;
     }
+
+    public static function archiver($id)
+    {
+        $livre = LivreService::trouver($id);
+        if ($livre === null) {
+            Flight::notFound();
+            return;
+        }
+        LivreService::archiver($id);
+        $_SESSION['flash'] = ['type' => 'succes', 'message' => 'Livre archive'];
+        Flight::redirect('/livres');
+    }
+
+    public static function corbeille()
+    {
+        $livres = LivreService::listerArchives();
+        Flight::render('livres/corbeille', ['livres' => $livres]);
+    }
+
+    public static function restaurer($id)
+    {
+        $livre = Livre::trouver(Flight::db(), (int) $id, true);
+        if ($livre === null) {
+            Flight::notFound();
+            return;
+        }
+        LivreService::restaurer($id);
+        $_SESSION['flash'] = ['type' => 'succes', 'message' => 'Livre restaure'];
+        Flight::redirect('/livres/corbeille');
+    }
 }
