@@ -38,21 +38,41 @@ A2. Préparer la base du projet
 - [x] Installer Flight
     - [x] Dans le dossier du projet, lancer composer require flightphp/core
     - [x] Créer les dossiers app/config, app/controllers (actions), app/models (requêtes SQL), app/middlewares (contrôles d'accès), app/views (pages), database, public
-- [ ] Créer le point d'entrée de l'application
-    - [ ] Créer public/index.php, le fichier qui reçoit toutes les demandes
-    - [ ] Y charger Flight, démarrer la session, puis appeler Flight::start()
-    - [ ] Vérifier qu'une adresse comme /livres fonctionne sans écrire index.php dedans
-- [ ] Connecter l'application à la base SQLite
-    - [ ] Créer la connexion avec Flight::register() et PDO (l'outil PHP d'accès aux bases)
-    - [ ] Activer le contrôle des liens entre tables : PRAGMA foreign_keys = ON
-- [ ] Créer l'apparence commune 
-    - [ ] Un modèle de page avec en-tête, menu et zone de contenu
-    - [ ] Un menu différent pour visiteur, membre et admin
-    - [ ] Une page d'accueil
-    - [ ] Une page « Page introuvable » (erreur 404) avec un lien vers l'accueil
-- [ ] Créer les outils réutilisés 
-    - [ ] Une fonction qui affiche un message de succès ou d'erreur une seule fois
-    - [ ] Une protection des formulaires (jeton CSRF) : un code secret caché, vérifié à la réception, qui bloque les envois venant d'un autre site
+- [x] Créer le point d'entrée de l'application
+    - [x] Créer public/index.php, le fichier qui reçoit toutes les demandes
+    - [x] Y charger Flight, démarrer la session, puis appeler Flight::start()
+    - [x] Vérifier qu'une adresse comme /livres fonctionne sans écrire index.php dedans
+- [x] Connecter l'application à la base SQLite
+    - [x] Créer la connexion avec Flight::register() et PDO (l'outil PHP d'accès aux bases)
+    - [x] Activer le contrôle des liens entre tables : PRAGMA foreign_keys = ON
+- [ ] Créer l'apparence commune
+    - [x] 1. Indiquer à Flight où sont les pages
+        - [x] Dans public/index.php, avant Flight::start(), ajouter session_start();
+        - [x] Au même endroit, ajouter Flight::set('flight.views.path', __DIR__.'/../app/views');
+        - [x] Toujours avant Flight::start(), charger app/config/helpers.php avec require, avant routes.php
+    - [x] 2. Créer le fichier app/config/helpers.php
+        - [x] Y écrire afficher(), qui place une page dans le modèle commun
+        - [x] Y écrire estAdmin() et idConnecte(), qui lisent la session
+    - [x] 3. Créer le modèle commun app/views/layout.php
+        - [x] Écrire la structure HTML avec un en-tête « Bibliothèque »
+        - [x] Inclure le menu avec require __DIR__.'/partials/menu.php';
+        - [x] Afficher la page demandée avec <?= $contenu ?>
+    - [x] 4. Créer le menu app/views/partials/menu.php
+        - [x] Visiteur : Accueil, Inscription, Connexion
+        - [x] Membre : Accueil, Livres, Profil, Déconnexion
+        - [x] Admin : liens du membre, plus Ajouter un livre et Corbeille
+    - [x] 5. Créer la page d'accueil app/views/accueil.php
+        - [x] Écrire un titre et une phrase de bienvenue 
+        - [x] Dans app/config/routes.php, faire afficher cette page par la route /
+    - [x] 6. Créer la page d'erreur app/views/erreurs/404.php
+        - [x] Écrire « Page introuvable » et un lien vers /
+        - [x] Dans routes.php, la brancher avec Flight::map('notFound', ...)
+    - [x] 7. Vérifier dans le navigateur
+        - [x] / affiche l'accueil avec l'en-tête et le menu 
+        - [x] /nimporte-quoi affiche « Page introuvable »
+- [x] Créer les outils réutilisés 
+    - [x] Une fonction qui affiche un message de succès ou d'erreur une seule fois
+    - [x] Une protection des formulaires (jeton CSRF) : un code secret caché, vérifié à la réception, qui bloque les envois venant d'un autre site
 
 **Code à écrire (A2)**
 
