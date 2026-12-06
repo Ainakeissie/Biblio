@@ -307,12 +307,12 @@ class LivreController {
 K3. Fiche d'un livre, adresse /livres/@id
 
 @id est remplacé par le numéro du livre, par exemple /livres/5.
-- [ ] Afficher la fiche
-    - [ ] Toutes les informations du livre
-    - [ ] Un lien « Retour à la liste » qui garde la recherche en cours
-- [ ] Gérer les cas interdits
-    - [ ] Livre inexistant ou archivé : page « Page introuvable »
-    - [ ] Boutons Modifier et Archiver visibles par l'admin seulement
+- [x] Afficher la fiche
+    - [x] Toutes les informations du livre
+    - [x] Un lien « Retour à la liste » qui garde la recherche en cours
+- [x] Gérer les cas interdits
+    - [x] Livre inexistant ou archivé : page « Page introuvable »
+    - [x] Boutons Modifier et Archiver visibles par l'admin seulement
 
 **Code à écrire (K3)**
 

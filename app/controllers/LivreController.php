@@ -24,6 +24,17 @@ class LivreController
             Flight::notFound();
             return;
         }
-        Flight::render('livres/detail', ['livre' => $livre]);
+        $retour = '/livres';
+        $query = http_build_query([
+            'recherche' => $_GET['recherche'] ?? '',
+            'categorie' => $_GET['categorie'] ?? '',
+            'tri' => $_GET['tri'] ?? 'titre',
+            'sens' => $_GET['sens'] ?? 'asc',
+            'page' => $_GET['page'] ?? 1,
+        ]);
+        if ($query !== '') {
+            $retour = '/livres?' . $query;
+        }
+        Flight::render('livres/detail', ['livre' => $livre, 'retour' => $retour]);
     }
 }
