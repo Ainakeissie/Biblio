@@ -41,8 +41,11 @@ class AuthController
             return;
         }
 
-        Utilisateur::creer(Flight::db(), $nom, $email, $motDePasse);
-        flash('succes', 'Inscription reussie');
+        $id = Utilisateur::creer(Flight::db(), $nom, $email, $motDePasse);
+        $jeton = Utilisateur::creerJeton(Flight::db(), $id, 'verification', 60);
+        $lien = '/verification/' . $jeton;
+        ecrireLien($email, $lien);
+        flash('succes', 'Inscription reussie. Verifiez votre email.');
         Flight::redirect('/connexion');
     }
 
@@ -87,6 +90,19 @@ class AuthController
             setcookie(session_name(), '', time() - 42000, $params['path'], $params['domain'], $params['secure'], $params['httponly']);
         }
         session_destroy();
+        Flight::redirect('/connexion');
+    }
+
+    public static function verifierEmail($jeton)
+    {
+        $user = Utilisateur::trouverParJeton(Flight::db(), $jeton, 'verification');
+        if (!$user) {
+            flash('erreur', 'Lien invalide ou expire');
+            Flight::redirect('/connexion');
+            return;
+        }
+        Utilisateur::marquerEmailVerifie(Flight::db(), $user->id);
+        flash('succes', 'Email verifie');
         Flight::redirect('/connexion');
     }
 }

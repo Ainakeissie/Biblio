@@ -9,6 +9,7 @@ Flight::route('POST /inscription', [AuthController::class, 'inscrire']);
 Flight::route('GET /connexion', [AuthController::class, 'formulaireConnexion']);
 Flight::route('POST /connexion', [AuthController::class, 'connecter']);
 Flight::route('POST /deconnexion', [AuthController::class, 'deconnecter']);
+Flight::route('GET /verification/@jeton', [AuthController::class, 'verifierEmail']);
 
 Flight::group('', function () {
     Flight::route('GET /profil', [ProfilController::class, 'afficherProfil']);
