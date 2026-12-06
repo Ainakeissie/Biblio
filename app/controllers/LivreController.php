@@ -37,4 +37,123 @@ class LivreController
         }
         Flight::render('livres/detail', ['livre' => $livre, 'retour' => $retour]);
     }
+
+    public static function formulaireAjout()
+    {
+        Flight::render('livres/formulaire', [
+            'titrePage' => 'Ajouter un livre',
+            'action' => '/livres/ajouter',
+            'donnees' => ['titre' => '', 'auteur' => '', 'categorie' => '', 'isbn' => '', 'annee' => '', 'description' => ''],
+            'erreurs' => []
+        ]);
+    }
+
+    public static function ajouter()
+    {
+        $donnees = self::lireSaisie();
+        $erreurs = self::valider($donnees);
+        if (!empty($erreurs)) {
+            Flight::render('livres/formulaire', [
+                'titrePage' => 'Ajouter un livre',
+                'action' => '/livres/ajouter',
+                'donnees' => $donnees,
+                'erreurs' => $erreurs
+            ]);
+            return;
+        }
+        if ($donnees['annee'] === '') { $donnees['annee'] = null; }
+        if ($donnees['isbn'] === '') { $donnees['isbn'] = null; }
+        if ($donnees['categorie'] === '') { $donnees['categorie'] = null; }
+        if ($donnees['description'] === '') { $donnees['description'] = null; }
+        $id = LivreService::creer($donnees);
+        $_SESSION['flash'] = ['type' => 'succes', 'message' => 'Livre enregistre'];
+        Flight::redirect('/livres/' . $id);
+    }
+
+    public static function formulaireModif($id)
+    {
+        $livre = LivreService::trouver($id);
+        if ($livre === null) {
+            Flight::notFound();
+            return;
+        }
+        $donnees = [
+            'titre' => $livre->titre,
+            'auteur' => $livre->auteur,
+            'categorie' => $livre->categorie ?? '',
+            'isbn' => $livre->isbn ?? '',
+            'annee' => $livre->annee ?? '',
+            'description' => $livre->description ?? '',
+        ];
+        Flight::render('livres/formulaire', [
+            'titrePage' => 'Modifier un livre',
+            'action' => '/livres/' . $livre->id . '/modifier',
+            'donnees' => $donnees,
+            'erreurs' => []
+        ]);
+    }
+
+    public static function modifier($id)
+    {
+        $livre = LivreService::trouver($id);
+        if ($livre === null) {
+            Flight::notFound();
+            return;
+        }
+        $donnees = self::lireSaisie();
+        $erreurs = self::valider($donnees, (int) $id);
+        if (!empty($erreurs)) {
+            Flight::render('livres/formulaire', [
+                'titrePage' => 'Modifier un livre',
+                'action' => '/livres/' . $id . '/modifier',
+                'donnees' => $donnees,
+                'erreurs' => $erreurs
+            ]);
+            return;
+        }
+        if ($donnees['annee'] === '') { $donnees['annee'] = null; }
+        if ($donnees['isbn'] === '') { $donnees['isbn'] = null; }
+        if ($donnees['categorie'] === '') { $donnees['categorie'] = null; }
+        if ($donnees['description'] === '') { $donnees['description'] = null; }
+        LivreService::modifier((int) $id, $donnees);
+        $_SESSION['flash'] = ['type' => 'succes', 'message' => 'Livre enregistre'];
+        Flight::redirect('/livres/' . $id);
+    }
+
+    private static function lireSaisie()
+    {
+        return [
+            'titre' => trim($_POST['titre'] ?? ''),
+            'auteur' => trim($_POST['auteur'] ?? ''),
+            'categorie' => trim($_POST['categorie'] ?? ''),
+            'isbn' => trim($_POST['isbn'] ?? ''),
+            'annee' => trim($_POST['annee'] ?? ''),
+            'description' => trim($_POST['description'] ?? ''),
+        ];
+    }
+
+    private static function valider($donnees, $id = null)
+    {
+        $erreurs = [];
+        if ($donnees['titre'] === '') {
+            $erreurs['titre'] = 'Le titre est obligatoire';
+        }
+        if ($donnees['auteur'] === '') {
+            $erreurs['auteur'] = "L'auteur est obligatoire";
+        }
+        if ($donnees['annee'] !== '') {
+            if (!ctype_digit($donnees['annee']) || (int) $donnees['annee'] < 0 || (int) $donnees['annee'] > 2026) {
+                $erreurs['annee'] = "L'annee n'est pas valide";
+            }
+        }
+        if ($donnees['isbn'] !== '') {
+            if (LivreService::isbnExiste($donnees['isbn'], $id)) {
+                $erreurs['isbn'] = 'Cet ISBN est deja utilise';
+            }
+        }
+        if ($donnees['annee'] === '') {
+            $donnees['annee'] = null;
+        }
+        return $erreurs;
+    }
 }

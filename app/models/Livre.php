@@ -125,4 +125,17 @@ class Livre
         $stmt = $db->query($sql);
         return $stmt->fetchAll(PDO::FETCH_COLUMN);
     }
+
+    public static function isbnExiste($db, $isbn, $saufId = null)
+    {
+        $sql = 'SELECT COUNT(*) FROM livre WHERE isbn = :isbn';
+        $params = [':isbn' => $isbn];
+        if ($saufId !== null) {
+            $sql .= ' AND id != :id';
+            $params[':id'] = $saufId;
+        }
+        $stmt = $db->prepare($sql);
+        $stmt->execute($params);
+        return $stmt->fetchColumn() > 0;
+    }
 }

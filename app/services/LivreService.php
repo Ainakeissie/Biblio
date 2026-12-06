@@ -43,4 +43,9 @@ class LivreService
     {
         Livre::restaurer(Flight::db(), (int) $id);
     }
+
+    public static function isbnExiste($isbn, $saufId = null)
+    {
+        return Livre::isbnExiste(Flight::db(), $isbn, $saufId);
+    }
 }

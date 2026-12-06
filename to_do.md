@@ -325,17 +325,17 @@ public static function detail(string $id): void   // GET /livres/@id:[0-9]+
 ```
 
 K4. Ajouter et modifier un livre 
-- [ ] Créer le formulaire
-    - [ ] Champs : titre, auteur, catégorie, ISBN (code du livre), année, description
-    - [ ] En modification, préremplir les champs
-    - [ ] Boutons Enregistrer et Annuler
-- [ ] Contrôler la saisie sur le serveur, dans le code PHP
-    - [ ] Titre et auteur obligatoires
-    - [ ] Année plausible et ISBN non utilisé par un autre livre
-    - [ ] Afficher l'erreur sous le champ concerné sans effacer la saisie
-- [ ] Enregistrer proprement
-    - [ ] Après l'enregistrement, rediriger vers la fiche pour éviter un double envoi
-    - [ ] Afficher « Livre enregistré »
+- [x] Créer le formulaire
+    - [x] Champs : titre, auteur, catégorie, ISBN (code du livre), année, description
+    - [x] En modification, préremplir les champs
+    - [x] Boutons Enregistrer et Annuler
+- [x] Contrôler la saisie sur le serveur, dans le code PHP
+    - [x] Titre et auteur obligatoires
+    - [x] Année plausible et ISBN non utilisé par un autre livre
+    - [x] Afficher l'erreur sous le champ concerné sans effacer la saisie
+- [x] Enregistrer proprement
+    - [x] Après l'enregistrement, rediriger vers la fiche pour éviter un double envoi
+    - [x] Afficher « Livre enregistré »
 
 **Code à écrire (K4)**
 
