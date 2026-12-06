@@ -131,4 +131,11 @@ class Utilisateur
         $stmt = $db->prepare($sql);
         $stmt->execute([':mot_de_passe' => $hash, ':id' => $id]);
     }
+
+    public static function modifierProfil($db, $id, $nom, $email)
+    {
+        $sql = 'UPDATE utilisateur SET nom = :nom, email = :email WHERE id = :id';
+        $stmt = $db->prepare($sql);
+        $stmt->execute([':nom' => $nom, ':email' => $email, ':id' => $id]);
+    }
 }

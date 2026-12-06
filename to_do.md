@@ -224,12 +224,12 @@ function ecrireLien(string $email, string $lien): void   // écrit dans emails.l
 ```
 
 A6. Page profil (jeudi)
-- [ ] Modifier ses informations
-    - [ ] Afficher puis modifier le nom et l'e-mail
-    - [ ] Redemander la vérification si l'e-mail change
-    - [ ] Ne proposer aucun moyen de changer son rôle
-- [ ] Changer son mot de passe
-    - [ ] Demander l'ancien, le nouveau et la confirmation
+- [x] Modifier ses informations
+    - [x] Afficher puis modifier le nom et l'e-mail
+    - [x] Redemander la vérification si l'e-mail change
+    - [x] Ne proposer aucun moyen de changer son rôle
+- [x] Changer son mot de passe
+    - [x] Demander l'ancien, le nouveau et la confirmation
 **Code à écrire (A6)**
 
 ```
