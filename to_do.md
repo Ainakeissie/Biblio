@@ -196,10 +196,10 @@ A5. Vérification d'e-mail et mot de passe oublié (mercredi et jeudi)
     - [x] Écrire le lien dans un fichier de suivi (log) au lieu d'envoyer un vrai e-mail
 - [x] Vérifier l'adresse e-mail
     - [x] À l'ouverture du lien, contrôler le jeton puis marquer l'e-mail comme vérifié
-- [ ] Gérer le mot de passe oublié
-    - [ ] Page où l'on saisit son e-mail, avec la même réponse qu'il existe ou non
-    - [ ] Page pour choisir le nouveau mot de passe
-    - [ ] Rendre le lien inutilisable après usage
+- [x] Gérer le mot de passe oublié
+    - [x] Page où l'on saisit son e-mail, avec la même réponse qu'il existe ou non
+    - [x] Page pour choisir le nouveau mot de passe
+    - [x] Rendre le lien inutilisable après usage
 
 **Code à écrire (A5)**
 

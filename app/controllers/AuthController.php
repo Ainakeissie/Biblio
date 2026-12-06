@@ -105,4 +105,60 @@ class AuthController
         flash('succes', 'Email verifie');
         Flight::redirect('/connexion');
     }
+
+    public static function formulaireOubli()
+    {
+        afficher('auth/oubli', ['titre' => 'Mot de passe oublie', 'message' => '']);
+    }
+
+    public static function envoyerLien()
+    {
+        csrfVerifier($_POST['csrf'] ?? '');
+        $email = trim($_POST['email'] ?? '');
+        $user = Utilisateur::trouverParEmail(Flight::db(), $email);
+        if ($user) {
+            $jeton = Utilisateur::creerJeton(Flight::db(), $user->id, 'reinitialisation', 30);
+            $lien = '/reinitialisation/' . $jeton;
+            ecrireLien($email, $lien);
+        }
+        afficher('auth/oubli', ['titre' => 'Mot de passe oublie', 'message' => 'Si cet email existe, un lien a ete envoye.']);
+    }
+
+    public static function formulaireNouveau($jeton)
+    {
+        $user = Utilisateur::trouverParJeton(Flight::db(), $jeton, 'reinitialisation');
+        if (!$user) {
+            flash('erreur', 'Lien invalide ou expire');
+            Flight::redirect('/connexion');
+            return;
+        }
+        afficher('auth/nouveau_mot_de_passe', ['titre' => 'Nouveau mot de passe', 'jeton' => $jeton, 'erreurs' => []]);
+    }
+
+    public static function reinitialiser($jeton)
+    {
+        csrfVerifier($_POST['csrf'] ?? '');
+        $user = Utilisateur::trouverParJeton(Flight::db(), $jeton, 'reinitialisation');
+        if (!$user) {
+            flash('erreur', 'Lien invalide ou expire');
+            Flight::redirect('/connexion');
+            return;
+        }
+        $motDePasse = $_POST['mot_de_passe'] ?? '';
+        $confirmation = $_POST['confirmation'] ?? '';
+        $erreurs = [];
+        if (strlen($motDePasse) < 8) {
+            $erreurs['mot_de_passe'] = 'Le mot de passe doit contenir au moins 8 caracteres';
+        }
+        if ($motDePasse !== $confirmation) {
+            $erreurs['confirmation'] = 'Les mots de passe ne correspondent pas';
+        }
+        if (!empty($erreurs)) {
+            afficher('auth/nouveau_mot_de_passe', ['titre' => 'Nouveau mot de passe', 'jeton' => $jeton, 'erreurs' => $erreurs]);
+            return;
+        }
+        Utilisateur::changerMotDePasse(Flight::db(), $user->id, $motDePasse);
+        flash('succes', 'Mot de passe modifie');
+        Flight::redirect('/connexion');
+    }
 }

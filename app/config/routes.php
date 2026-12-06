@@ -10,6 +10,10 @@ Flight::route('GET /connexion', [AuthController::class, 'formulaireConnexion']);
 Flight::route('POST /connexion', [AuthController::class, 'connecter']);
 Flight::route('POST /deconnexion', [AuthController::class, 'deconnecter']);
 Flight::route('GET /verification/@jeton', [AuthController::class, 'verifierEmail']);
+Flight::route('GET /mot-de-passe-oublie', [AuthController::class, 'formulaireOubli']);
+Flight::route('POST /mot-de-passe-oublie', [AuthController::class, 'envoyerLien']);
+Flight::route('GET /reinitialisation/@jeton', [AuthController::class, 'formulaireNouveau']);
+Flight::route('POST /reinitialisation/@jeton', [AuthController::class, 'reinitialiser']);
 
 Flight::group('', function () {
     Flight::route('GET /profil', [ProfilController::class, 'afficherProfil']);
