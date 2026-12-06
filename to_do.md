@@ -276,19 +276,19 @@ class Livre {
 ```
 
 K2. Liste des livres, adresse /livres (mardi)
-- [ ] Afficher les livres
-    - [ ] Un tableau avec titre, auteur, catégorie et année
-    - [ ] Ne pas montrer les livres archivés
-    - [ ] Afficher « Aucun livre trouvé » quand il n'y a rien
-- [ ] Aider à trouver un livre
-    - [ ] Un champ de recherche par titre ou auteur
-    - [ ] Un menu déroulant pour filtrer par catégorie
-    - [ ] Un clic sur un titre de colonne pour trier (colonnes autorisées seulement)
-- [ ] Découper en pages (pagination)
-    - [ ] Charger 10 livres à la fois avec LIMIT et OFFSET
-    - [ ] Ajouter les boutons Précédent et Suivant
-    - [ ] Trier tous les livres, pas seulement la page affichée
-    - [ ] Garder recherche, filtre et page dans l'adresse du navigateur
+- [x] Afficher les livres
+    - [x] Un tableau avec titre, auteur, catégorie et année
+    - [x] Ne pas montrer les livres archivés
+    - [x] Afficher « Aucun livre trouvé » quand il n'y a rien
+- [x] Aider à trouver un livre
+    - [x] Un champ de recherche par titre ou auteur
+    - [x] Un menu déroulant pour filtrer par catégorie
+    - [x] Un clic sur un titre de colonne pour trier (colonnes autorisées seulement)
+- [x] Découper en pages (pagination)
+    - [x] Charger 10 livres à la fois avec LIMIT et OFFSET
+    - [x] Ajouter les boutons Précédent et Suivant
+    - [x] Trier tous les livres, pas seulement la page affichée
+    - [x] Garder recherche, filtre et page dans l'adresse du navigateur
 
 **Code à écrire (K2)**
 
