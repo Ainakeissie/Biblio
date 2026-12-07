@@ -24,6 +24,11 @@ class LivreService
         return Livre::trouver(Flight::db(), (int) $id);
     }
 
+    public static function trouverAvecArchives($id)
+    {
+        return Livre::trouver(Flight::db(), (int) $id, true);
+    }
+
     public static function creer($donnees)
     {
         return Livre::creer(Flight::db(), $donnees);

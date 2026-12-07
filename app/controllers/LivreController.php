@@ -189,7 +189,7 @@ class LivreController
     public static function restaurer($id)
     {
         self::verifierCsrf();
-        $livre = Livre::trouver(Flight::db(), (int) $id, true);
+        $livre = LivreService::trouverAvecArchives($id);
         if ($livre === null) {
             Flight::notFound();
             return;
