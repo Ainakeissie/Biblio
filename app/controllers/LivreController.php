@@ -40,6 +40,7 @@ class LivreController
 
     public static function formulaireAjout()
     {
+        self::verifierGestionnaire();
         Flight::render('livres/formulaire', [
             'titrePage' => 'Ajouter un livre',
             'action' => '/livres/ajouter',
@@ -50,6 +51,7 @@ class LivreController
 
     public static function ajouter()
     {
+        self::verifierGestionnaire();
         self::verifierCsrf();
         $donnees = self::lireSaisie();
         $erreurs = self::valider($donnees);
@@ -73,6 +75,7 @@ class LivreController
 
     public static function formulaireModif($id)
     {
+        self::verifierGestionnaire();
         $livre = LivreService::trouver($id);
         if ($livre === null) {
             Flight::notFound();
@@ -96,6 +99,7 @@ class LivreController
 
     public static function modifier($id)
     {
+        self::verifierGestionnaire();
         self::verifierCsrf();
         $livre = LivreService::trouver($id);
         if ($livre === null) {
@@ -142,6 +146,13 @@ class LivreController
         }
     }
 
+    private static function verifierGestionnaire()
+    {
+        if (!isset($_SESSION['role']) || ($_SESSION['role'] !== 'gestionnaire' && $_SESSION['role'] !== 'admin')) {
+            Flight::halt(403, 'Acces refuse');
+        }
+    }
+
     private static function valider($donnees, $id = null)
     {
         $erreurs = [];
@@ -169,6 +180,7 @@ class LivreController
 
     public static function archiver($id)
     {
+        self::verifierGestionnaire();
         self::verifierCsrf();
         $livre = LivreService::trouver($id);
         if ($livre === null) {
@@ -182,12 +194,14 @@ class LivreController
 
     public static function corbeille()
     {
+        self::verifierGestionnaire();
         $livres = LivreService::listerArchives();
         Flight::render('livres/corbeille', ['livres' => $livres]);
     }
 
     public static function restaurer($id)
     {
+        self::verifierGestionnaire();
         self::verifierCsrf();
         $livre = LivreService::trouverAvecArchives($id);
         if ($livre === null) {
