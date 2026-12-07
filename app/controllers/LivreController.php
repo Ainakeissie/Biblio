@@ -10,7 +10,7 @@ class LivreController
         ];
         $tri = $_GET['tri'] ?? 'titre';
         $sens = $_GET['sens'] ?? 'asc';
-        $page = (int) ($_GET['page'] ?? 1);
+        $page = max(1, (int) ($_GET['page'] ?? 1));
         $parPage = 10;
 
         $donnees = LivreService::liste($filtres, $tri, $sens, $page, $parPage);
