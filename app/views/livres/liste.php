@@ -11,6 +11,11 @@
     <?php } ?>
     <h1>Livres</h1>
 
+    <?php if (isset($_SESSION['role']) && ($_SESSION['role'] === 'gestionnaire' || $_SESSION['role'] === 'admin')) { ?>
+        <p><a href="/livres/ajouter">Ajouter un livre</a></p>
+        <p><a href="/livres/corbeille">Corbeille</a></p>
+    <?php } ?>
+
     <form method="get" action="/livres">
         <input type="text" name="recherche" placeholder="Titre ou auteur" value="<?= htmlspecialchars($filtres['recherche'] ?? '') ?>">
         <select name="categorie">
