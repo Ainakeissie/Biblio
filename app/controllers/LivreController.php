@@ -50,6 +50,7 @@ class LivreController
 
     public static function ajouter()
     {
+        self::verifierCsrf();
         $donnees = self::lireSaisie();
         $erreurs = self::valider($donnees);
         if (!empty($erreurs)) {
@@ -95,6 +96,7 @@ class LivreController
 
     public static function modifier($id)
     {
+        self::verifierCsrf();
         $livre = LivreService::trouver($id);
         if ($livre === null) {
             Flight::notFound();
@@ -132,6 +134,14 @@ class LivreController
         ];
     }
 
+    private static function verifierCsrf()
+    {
+        $jeton = $_POST['csrf'] ?? '';
+        if (empty($jeton) || empty($_SESSION['csrf']) || $jeton !== $_SESSION['csrf']) {
+            Flight::halt(403, 'Acces refuse');
+        }
+    }
+
     private static function valider($donnees, $id = null)
     {
         $erreurs = [];
@@ -159,6 +169,7 @@ class LivreController
 
     public static function archiver($id)
     {
+        self::verifierCsrf();
         $livre = LivreService::trouver($id);
         if ($livre === null) {
             Flight::notFound();
@@ -177,6 +188,7 @@ class LivreController
 
     public static function restaurer($id)
     {
+        self::verifierCsrf();
         $livre = Livre::trouver(Flight::db(), (int) $id, true);
         if ($livre === null) {
             Flight::notFound();

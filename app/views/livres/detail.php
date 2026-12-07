@@ -22,6 +22,7 @@
     <?php if (isset($_SESSION['role']) && $_SESSION['role'] === 'admin') { ?>
         <p><a href="/livres/<?= htmlspecialchars((string) $livre->id) ?>/modifier">Modifier</a></p>
         <form method="post" action="/livres/<?= htmlspecialchars((string) $livre->id) ?>/archiver" onsubmit="return confirm('Archiver ce livre ?')">
+            <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf'] ?? '') ?>">
             <button type="submit">Archiver</button>
         </form>
     <?php } ?>

@@ -32,6 +32,7 @@
                         <td><?= htmlspecialchars($livre->auteur) ?></td>
                         <td>
                             <form method="post" action="/livres/<?= htmlspecialchars((string) $livre->id) ?>/restaurer">
+                                <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf'] ?? '') ?>">
                                 <button type="submit">Restaurer</button>
                             </form>
                         </td>
