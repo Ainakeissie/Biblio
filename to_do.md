@@ -596,21 +596,21 @@ public static function listerMembres(PDO $db): array   // id, nom, email des com
 ```
 
 A4. Fiche d'un emprunt et retour d'un livre, branche `feature/emprunts`
-- [ ] Écrire `EmpruntController::detail(string $id)`
-    - [ ] `Flight::notFound()` si emprunt introuvable
-    - [ ] Si membre connecté et emprunt d'un autre : `Flight::notFound()` (ne rien révéler)
-    - [ ] Charger les lignes et afficher la vue
-- [ ] Écrire la vue `app/views/emprunts/fiche.php`
-    - [ ] En-tête : n° emprunt, membre (lien vers `/membres/ID` pour gestionnaire/admin), dates, statut en texte
-    - [ ] Tableau des lignes : titre (lien livre), auteur, retour (« Rendu le ... » ou « Non rendu »)
-    - [ ] Pour ligne non rendue (gestionnaire/admin seulement) : formulaire POST de retour avec CSRF + confirmation
-    - [ ] Lien retour vers `/emprunts` ou `/mes-emprunts` selon le rôle
-- [ ] Écrire `EmpruntController::retour(string $id, string $ligneId)`
-    - [ ] Vérifier CSRF et que la ligne appartient bien à l'emprunt
-    - [ ] Marquer le retour, flash succès, redirection vers la fiche
-- [ ] Brancher les routes
-    - [ ] `GET /emprunts/@id:[0-9]+` (AuthMiddleware)
-    - [ ] `POST /emprunts/@id:[0-9]+/lignes/@ligneId:[0-9]+/retour` (GestionnaireMiddleware)
+- [x] Écrire `EmpruntController::detail(string $id)`
+    - [x] `Flight::notFound()` si emprunt introuvable
+    - [x] Si membre connecté et emprunt d'un autre : `Flight::notFound()` (ne rien révéler)
+    - [x] Charger les lignes et afficher la vue
+- [x] Écrire la vue `app/views/emprunts/fiche.php`
+    - [x] En-tête : n° emprunt, membre (lien vers `/membres/ID` pour gestionnaire/admin), dates, statut en texte
+    - [x] Tableau des lignes : titre (lien livre), auteur, retour (« Rendu le ... » ou « Non rendu »)
+    - [x] Pour ligne non rendue (gestionnaire/admin seulement) : formulaire POST de retour avec CSRF + confirmation
+    - [x] Lien retour vers `/emprunts` ou `/mes-emprunts` selon le rôle
+- [x] Écrire `EmpruntController::retour(string $id, string $ligneId)`
+    - [x] Vérifier CSRF et que la ligne appartient bien à l'emprunt
+    - [x] Marquer le retour, flash succès, redirection vers la fiche
+- [x] Brancher les routes
+    - [x] `GET /emprunts/@id:[0-9]+` (AuthMiddleware)
+    - [x] `POST /emprunts/@id:[0-9]+/lignes/@ligneId:[0-9]+/retour` (GestionnaireMiddleware)
 - [ ] Tester : membre voit sa fiche sans bouton retour ; emprunt d'autrui => 404 ; retour rend le livre disponible ; tout rendu => statut « Terminé »
 
 **Code à écrire (A4)**

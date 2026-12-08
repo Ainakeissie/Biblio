@@ -91,6 +91,50 @@ class EmpruntController
         }
     }
 
+    public static function detail(string $id): void
+    {
+        $db = Flight::db();
+        $emprunt = Emprunt::trouver($db, (int) $id);
+        if ($emprunt === null) {
+            Flight::notFound();
+            return;
+        }
+
+        $role = $_SESSION['role'] ?? '';
+        $userId = (int) (idConnecte() ?? 0);
+        if ($role === 'membre' && (int) $emprunt->utilisateur_id !== $userId) {
+            Flight::notFound();
+            return;
+        }
+
+        $lignes = Emprunt::lignes($db, (int) $emprunt->id);
+        Flight::render('emprunts/fiche', [
+            'emprunt' => $emprunt,
+            'lignes' => $lignes,
+        ]);
+    }
+
+    public static function retour(string $id, string $ligneId): void
+    {
+        csrfVerifier($_POST['csrf'] ?? null);
+        $db = Flight::db();
+
+        $emprunt = Emprunt::trouver($db, (int) $id);
+        if ($emprunt === null) {
+            Flight::notFound();
+            return;
+        }
+
+        if (!Emprunt::ligneAppartient($db, (int) $ligneId, (int) $id)) {
+            Flight::notFound();
+            return;
+        }
+
+        Emprunt::retourner($db, (int) $ligneId);
+        flash('succes', 'Livre marqué comme rendu');
+        Flight::redirect('/emprunts/' . (int) $id);
+    }
+
     private static function valider(array $saisie, array $membres): array
     {
         $erreurs = [];

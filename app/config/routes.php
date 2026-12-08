@@ -26,6 +26,8 @@ Flight::group('', function () {
 
 Flight::route('GET /emprunts/nouveau', [EmpruntController::class, 'formulaireNouveau'])->addMiddleware(GestionnaireMiddleware::class);
 Flight::route('POST /emprunts', [EmpruntController::class, 'enregistrer'])->addMiddleware(GestionnaireMiddleware::class);
+Flight::route('GET /emprunts/@id:[0-9]+', [EmpruntController::class, 'detail'])->addMiddleware(AuthMiddleware::class);
+Flight::route('POST /emprunts/@id:[0-9]+/lignes/@ligneId:[0-9]+/retour', [EmpruntController::class, 'retour'])->addMiddleware(GestionnaireMiddleware::class);
 
 Flight::map('notFound', function () {
     Flight::response()->status(404);
