@@ -146,4 +146,36 @@ class Utilisateur
         $stmt->execute();
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
+
+    public static function lister(PDO $db, string $recherche = ''): array
+    {
+        $sql = "SELECT id, nom, email, role, email_verifie_le FROM utilisateur";
+        $params = [];
+        if (trim($recherche) !== '') {
+            $sql .= " WHERE (nom LIKE :recherche OR email LIKE :recherche)";
+            $params[':recherche'] = '%' . $recherche . '%';
+        }
+        $sql .= " ORDER BY nom ASC";
+        $stmt = $db->prepare($sql);
+        $stmt->execute($params);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public static function changerRole(PDO $db, int $id, string $role): void
+    {
+        $sql = 'UPDATE utilisateur SET role = :role WHERE id = :id';
+        $stmt = $db->prepare($sql);
+        $stmt->execute([
+            ':role' => $role,
+            ':id' => $id,
+        ]);
+    }
+
+    public static function compterAdmins(PDO $db): int
+    {
+        $sql = "SELECT COUNT(*) FROM utilisateur WHERE role = 'admin'";
+        $stmt = $db->prepare($sql);
+        $stmt->execute();
+        return (int) $stmt->fetchColumn();
+    }
 }

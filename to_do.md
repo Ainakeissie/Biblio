@@ -624,21 +624,21 @@ public static function retour(string $id, string $ligneId): void   // POST /empr
 ```
 
 A5. Gestion des comptes, branche `feature/comptes`
-- [ ] Créer la branche et les fichiers (`app/controllers/AdminController.php`, `app/views/admin/utilisateurs.php`)
-- [ ] Ajouter dans `app/models/Utilisateur.php`
-    - [ ] `lister(PDO $db, string $recherche = '')` : id, nom, email, role, email_verifie_le (jamais mot de passe/jetons), recherche LIKE, tri par nom
-    - [ ] `changerRole(PDO $db, int $id, string $role)`
-    - [ ] `compterAdmins(PDO $db)`
-- [ ] Créer la vue admin des utilisateurs
-    - [ ] Recherche (GET), tableau nom/e-mail/vérifié/rôle
-    - [ ] Formulaire POST changement de rôle (membre/gestionnaire/admin) + CSRF + confirmation, sauf sur sa propre ligne (« Vous »)
-    - [ ] Message « Aucun compte trouvé » si vide
-- [ ] Écrire `AdminController::liste()` et `AdminController::changerRole()`
-    - [ ] CSRF, rôle autorisé, refus d'auto-modification, compte existant, refus de retirer le dernier admin
-    - [ ] Flash succès : « Rôle modifié. Le changement sera effectif à la prochaine connexion de la personne. »
-- [ ] Brancher les routes avec `AdminMiddleware`
-    - [ ] `GET /admin/utilisateurs`
-    - [ ] `POST /admin/utilisateurs/@id:[0-9]+/role`
+- [x] Créer la branche et les fichiers (`app/controllers/AdminController.php`, `app/views/admin/utilisateurs.php`)
+- [x] Ajouter dans `app/models/Utilisateur.php`
+    - [x] `lister(PDO $db, string $recherche = '')` : id, nom, email, role, email_verifie_le (jamais mot de passe/jetons), recherche LIKE, tri par nom
+    - [x] `changerRole(PDO $db, int $id, string $role)`
+    - [x] `compterAdmins(PDO $db)`
+- [x] Créer la vue admin des utilisateurs
+    - [x] Recherche (GET), tableau nom/e-mail/vérifié/rôle
+    - [x] Formulaire POST changement de rôle (membre/gestionnaire/admin) + CSRF + confirmation, sauf sur sa propre ligne (« Vous »)
+    - [x] Message « Aucun compte trouvé » si vide
+- [x] Écrire `AdminController::liste()` et `AdminController::changerRole()`
+    - [x] CSRF, rôle autorisé, refus d'auto-modification, compte existant, refus de retirer le dernier admin
+    - [x] Flash succès : « Rôle modifié. Le changement sera effectif à la prochaine connexion de la personne. »
+- [x] Brancher les routes avec `AdminMiddleware`
+    - [x] `GET /admin/utilisateurs`
+    - [x] `POST /admin/utilisateurs/@id:[0-9]+/role`
 - [ ] Tester : gestionnaire => 403 ; admin change un rôle OK ; pas de formulaire sur sa propre ligne ; rôle inventé refusé
 
 **Code à écrire (A5)**
