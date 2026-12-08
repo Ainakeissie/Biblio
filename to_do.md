@@ -668,7 +668,7 @@ K1. Catégories, branche `feature/categories`
     - [x] `creer()` : INSERT et retour de l'id
 - [x] Adapter `Livre` au passage `categorie` -> `categorie_id`
     - [x] `categorie_id` + `categorie_nom` (jointure), filtre/tri adaptés, `creer()`/`modifier()` enregistrent `categorie_id`
-- [ ] Adapter vues/contrôleur livres : liste déroulante catégorie dans le formulaire, affichage `categorie_nom`, filtre par `categorie_id`
+- [x] Adapter vues/contrôleur livres : liste déroulante catégorie dans le formulaire, affichage `categorie_nom`, filtre par `categorie_id`
 - [ ] Page `/categories` (GestionnaireMiddleware) : liste + formulaire d'ajout (nom obligatoire, doublon refusé, CSRF)
 - [ ] Tester : doublon refusé ; livre créé avec catégorie ; filtre liste OK ; membre sur `/categories` => 403
 

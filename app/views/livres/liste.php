@@ -18,11 +18,11 @@
 
     <form method="get" action="/livres">
         <input type="text" name="recherche" placeholder="Titre ou auteur" value="<?= htmlspecialchars($filtres['recherche'] ?? '') ?>">
-        <select name="categorie">
+        <select name="categorie_id">
             <option value="">Toutes les categories</option>
-            <?php foreach (($categories ?? []) as $cat) { ?>
-                <option value="<?= htmlspecialchars($cat) ?>" <?= (($filtres['categorie'] ?? '') === $cat) ? 'selected' : '' ?>>
-                    <?= htmlspecialchars($cat) ?>
+            <?php foreach (($categories ?? []) as $categorie) { ?>
+                <option value="<?= htmlspecialchars((string) $categorie['id']) ?>" <?= (string) ($filtres['categorie_id'] ?? '') === (string) $categorie['id'] ? 'selected' : '' ?>>
+                    <?= htmlspecialchars($categorie['nom']) ?>
                 </option>
             <?php } ?>
         </select>
@@ -38,7 +38,7 @@
             $nouveauSens = ($tri === $colonne && $sens === 'asc') ? 'desc' : 'asc';
             $params = [
                 'recherche' => $filtres['recherche'] ?? '',
-                'categorie' => $filtres['categorie'] ?? '',
+                'categorie_id' => $filtres['categorie_id'] ?? '',
                 'tri' => $colonne,
                 'sens' => $nouveauSens,
                 'page' => 1,
@@ -49,7 +49,7 @@
         {
             $params = [
                 'recherche' => $filtres['recherche'] ?? '',
-                'categorie' => $filtres['categorie'] ?? '',
+                'categorie_id' => $filtres['categorie_id'] ?? '',
                 'tri' => $tri,
                 'sens' => $sens,
                 'page' => $page,
@@ -62,16 +62,16 @@
                 <tr>
                     <th><a href="<?= htmlspecialchars(lienTri('titre', $tri, $sens, $filtres, $page)) ?>">Titre</a></th>
                     <th><a href="<?= htmlspecialchars(lienTri('auteur', $tri, $sens, $filtres, $page)) ?>">Auteur</a></th>
-                    <th><a href="<?= htmlspecialchars(lienTri('categorie', $tri, $sens, $filtres, $page)) ?>">Categorie</a></th>
+                    <th><a href="<?= htmlspecialchars(lienTri('categorie_nom', $tri, $sens, $filtres, $page)) ?>">Categorie</a></th>
                     <th><a href="<?= htmlspecialchars(lienTri('annee', $tri, $sens, $filtres, $page)) ?>">Annee</a></th>
                 </tr>
             </thead>
             <tbody>
                 <?php foreach ($livres as $livre) { ?>
                     <tr>
-                        <td><a href="/livres/<?= htmlspecialchars((string) $livre->id) ?>?<?= htmlspecialchars(http_build_query(['recherche' => $filtres['recherche'] ?? '', 'categorie' => $filtres['categorie'] ?? '', 'tri' => $tri, 'sens' => $sens, 'page' => $page])) ?>"><?= htmlspecialchars($livre->titre) ?></a></td>
+                        <td><a href="/livres/<?= htmlspecialchars((string) $livre->id) ?>?<?= htmlspecialchars(http_build_query(['recherche' => $filtres['recherche'] ?? '', 'categorie_id' => $filtres['categorie_id'] ?? '', 'tri' => $tri, 'sens' => $sens, 'page' => $page])) ?>"><?= htmlspecialchars($livre->titre) ?></a></td>
                         <td><?= htmlspecialchars($livre->auteur) ?></td>
-                        <td><?= htmlspecialchars($livre->categorie ?? '') ?></td>
+                        <td><?= htmlspecialchars($livre->categorie_nom ?? '') ?></td>
                         <td><?= htmlspecialchars((string) ($livre->annee ?? '')) ?></td>
                     </tr>
                 <?php } ?>

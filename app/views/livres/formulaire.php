@@ -32,9 +32,16 @@
 
         <div>
             <label>Categorie</label><br>
-            <input type="text" name="categorie" value="<?= htmlspecialchars($donnees['categorie'] ?? '') ?>">
-            <?php if (!empty($erreurs['categorie'])) { ?>
-                <p><?= htmlspecialchars($erreurs['categorie']) ?></p>
+            <select name="categorie_id">
+                <option value="">Aucune categorie</option>
+                <?php foreach (($categories ?? []) as $categorie) { ?>
+                    <option value="<?= htmlspecialchars((string) $categorie['id']) ?>" <?= (string) ($donnees['categorie_id'] ?? '') === (string) $categorie['id'] ? 'selected' : '' ?>>
+                        <?= htmlspecialchars($categorie['nom']) ?>
+                    </option>
+                <?php } ?>
+            </select>
+            <?php if (!empty($erreurs['categorie_id'])) { ?>
+                <p><?= htmlspecialchars($erreurs['categorie_id']) ?></p>
             <?php } ?>
         </div>
 

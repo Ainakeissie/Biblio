@@ -12,7 +12,7 @@
     <h1><?= htmlspecialchars($livre->titre) ?></h1>
 
     <p><strong>Auteur :</strong> <?= htmlspecialchars($livre->auteur) ?></p>
-    <p><strong>Categorie :</strong> <?= htmlspecialchars($livre->categorie ?? '') ?></p>
+    <p><strong>Categorie :</strong> <?= htmlspecialchars($livre->categorie_nom ?? '') ?></p>
     <p><strong>ISBN :</strong> <?= htmlspecialchars($livre->isbn ?? '') ?></p>
     <p><strong>Annee :</strong> <?= htmlspecialchars((string) ($livre->annee ?? '')) ?></p>
     <p><strong>Description :</strong> <?= htmlspecialchars($livre->description ?? '') ?></p>
