@@ -35,7 +35,11 @@ class LivreController
         if ($query !== '') {
             $retour = '/livres?' . $query;
         }
-        Flight::render('livres/detail', ['livre' => $livre, 'retour' => $retour]);
+        $historique = [];
+        if (estGestionnaire()) {
+            $historique = Emprunt::historiqueLivre(Flight::db(), (int) $livre->id);
+        }
+        Flight::render('livres/detail', ['livre' => $livre, 'retour' => $retour, 'historique' => $historique]);
     }
 
     public static function formulaireAjout()

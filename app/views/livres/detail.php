@@ -18,6 +18,39 @@
     <p><strong>Description :</strong> <?= htmlspecialchars($livre->description ?? '') ?></p>
     <p><strong>Disponibilité :</strong> <?= !empty($livre->emprunte) ? 'Emprunté' : 'Disponible' ?></p>
 
+    <?php if (isset($_SESSION['role']) && ($_SESSION['role'] === 'gestionnaire' || $_SESSION['role'] === 'admin')) { ?>
+        <h2>Historique des emprunts</h2>
+        <?php if (empty($historique)) { ?>
+            <p>Aucun emprunt pour ce livre.</p>
+        <?php } else { ?>
+            <?php $statuts = ['en_cours' => 'En cours', 'en_retard' => 'En retard', 'termine' => 'Terminé']; ?>
+            <table border="1">
+                <thead>
+                    <tr>
+                        <th>Emprunt</th>
+                        <th>Membre</th>
+                        <th>Date d'emprunt</th>
+                        <th>Retour prévue</th>
+                        <th>Retour</th>
+                        <th>Statut</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($historique as $h) { ?>
+                        <tr>
+                            <td><a href="/emprunts/<?= htmlspecialchars((string) $h['emprunt_id']) ?>">Emprunt n° <?= htmlspecialchars((string) $h['emprunt_id']) ?></a></td>
+                            <td><?= htmlspecialchars($h['nom_membre']) ?></td>
+                            <td><?= htmlspecialchars($h['date_emprunt']) ?></td>
+                            <td><?= htmlspecialchars($h['date_retour_prevue']) ?></td>
+                            <td><?= $h['date_retour'] ? htmlspecialchars($h['date_retour']) : 'Non rendu' ?></td>
+                            <td><?= htmlspecialchars($statuts[$h['statut']] ?? $h['statut']) ?></td>
+                        </tr>
+                    <?php } ?>
+                </tbody>
+            </table>
+        <?php } ?>
+    <?php } ?>
+
     <p><a href="<?= htmlspecialchars($retour ?? '/livres') ?>">Retour a la liste</a></p>
 
     <?php if (isset($_SESSION['role']) && ($_SESSION['role'] === 'gestionnaire' || $_SESSION['role'] === 'admin')) { ?>

@@ -11,7 +11,7 @@ class Livre
     public ?int $annee;
     public ?string $description;
     public ?string $archive_le;
-    public int $emprunte = 0;           // 1 si un emprunt non rendu existe (calculé, jamais enregistré)
+    public int $emprunte = 0;
 
     public static function lister(PDO $db, array $filtres, string $tri = 'titre', string $sens = 'asc', int $page = 1, int $parPage = 10): array
     {

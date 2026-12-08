@@ -695,7 +695,7 @@ class CategorieController {
 
 K2. Disponibilité des livres et règle d'archivage, branche `feature/disponibilite`
 - [x] Ajouter un indicateur de disponibilité sur la liste et la fiche livre (« Disponible » / « Emprunté », en texte)
-- [ ] Sur la fiche livre (gestionnaire/admin) : afficher l'historique des emprunts (lien vers fiche emprunt, membre, dates, statut)
+- [x] Sur la fiche livre (gestionnaire/admin) : afficher l'historique des emprunts (lien vers fiche emprunt, membre, dates, statut)
 - [ ] Bloquer l'archivage d'un livre emprunté
     - [ ] Dans `LivreController::archiver()`, vérifier `Emprunt::livreEstEmprunte()` avant d'archiver
     - [ ] Si emprunté : flash erreur + redirection, pas d'archivage
