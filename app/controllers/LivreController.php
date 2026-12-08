@@ -203,6 +203,11 @@ class LivreController
             Flight::notFound();
             return;
         }
+        if (Emprunt::livreEstEmprunte(Flight::db(), (int) $livre->id)) {
+            flash('erreur', 'Ce livre est actuellement emprunté et ne peut pas être archivé.');
+            Flight::redirect('/livres/' . (int) $livre->id);
+            return;
+        }
         LivreService::archiver($id);
         $_SESSION['flash'] = ['type' => 'succes', 'message' => 'Livre archive'];
         Flight::redirect('/livres');
