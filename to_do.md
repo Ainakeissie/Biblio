@@ -661,11 +661,11 @@ class AdminController {
 **Tâches de Karl : catégories, disponibilité, listes, membres et tableau de bord**
 
 K1. Catégories, branche `feature/categories`
-- [ ] Créer la branche (après fusion migration) et les fichiers (`app/models/Categorie.php`, `app/controllers/CategorieController.php`, `app/views/categories/liste.php`)
-- [ ] Écrire le modèle `Categorie`
-    - [ ] `lister()` : catégories avec nombre de livres non archivés (LEFT JOIN + COUNT), triées par nom
-    - [ ] `nomExiste()` : insensible à la casse
-    - [ ] `creer()` : INSERT et retour de l'id
+- [x] Créer la branche (après fusion migration) et les fichiers (`app/models/Categorie.php`, `app/controllers/CategorieController.php`, `app/views/categories/liste.php`)
+- [x] Écrire le modèle `Categorie`
+    - [x] `lister()` : catégories avec nombre de livres non archivés (LEFT JOIN + COUNT), triées par nom
+    - [x] `nomExiste()` : insensible à la casse
+    - [x] `creer()` : INSERT et retour de l'id
 - [ ] Adapter `Livre` au passage `categorie` -> `categorie_id`
     - [ ] `categorie_id` + `categorie_nom` (jointure), filtre/tri adaptés, `creer()`/`modifier()` enregistrent `categorie_id`
 - [ ] Adapter vues/contrôleur livres : liste déroulante catégorie dans le formulaire, affichage `categorie_nom`, filtre par `categorie_id`
