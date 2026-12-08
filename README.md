@@ -8,3 +8,5 @@
 
 Commande :
 - php database/creer_comptes_test.php
+- sqlite3 database/database.db < database/seed.sql : pour charger les livres d'essai
+- php -S localhost:8000 : pour lancer le serveur web intégré de PHP

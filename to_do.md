@@ -254,7 +254,7 @@ K1. Préparer les livres
 - [x] Créer des livres d'essai
     - [x] Dans database/seed.sql, écrire au moins 30 livres de catégories différentes
     - [x] Charger ce fichier dans la base
-- [ ] Écrire les requêtes SQL dans app/models/Livre.php
+- [x] Écrire les requêtes SQL dans app/models/Livre.php
     - [x] Lister et compter les livres
     - [x] Trouver un livre par son numéro (id)
     - [x] Ajouter et modifier un livre
@@ -292,19 +292,19 @@ class Livre {
 ```
 
 K2. Liste des livres, adresse /livres (mardi)
-- [ ] Afficher les livres
-    - [ ] Un tableau avec titre, auteur, catégorie et année
-    - [ ] Ne pas montrer les livres archivés
-    - [ ] Afficher « Aucun livre trouvé » quand il n'y a rien
-- [ ] Aider à trouver un livre
-    - [ ] Un champ de recherche par titre ou auteur
-    - [ ] Un menu déroulant pour filtrer par catégorie
-    - [ ] Un clic sur un titre de colonne pour trier (colonnes autorisées seulement)
-- [ ] Découper en pages (pagination)
-    - [ ] Charger 10 livres à la fois avec LIMIT et OFFSET
-    - [ ] Ajouter les boutons Précédent et Suivant
-    - [ ] Trier tous les livres, pas seulement la page affichée
-    - [ ] Garder recherche, filtre et page dans l'adresse du navigateur
+- [x] Afficher les livres
+    - [x] Un tableau avec titre, auteur, catégorie et année
+    - [x] Ne pas montrer les livres archivés
+    - [x] Afficher « Aucun livre trouvé » quand il n'y a rien
+- [x] Aider à trouver un livre
+    - [x] Un champ de recherche par titre ou auteur
+    - [x] Un menu déroulant pour filtrer par catégorie
+    - [x] Un clic sur un titre de colonne pour trier (colonnes autorisées seulement)
+- [x] Découper en pages (pagination)
+    - [x] Charger 10 livres à la fois avec LIMIT et OFFSET
+    - [x] Ajouter les boutons Précédent et Suivant
+    - [x] Trier tous les livres, pas seulement la page affichée
+    - [x] Garder recherche, filtre et page dans l'adresse du navigateur
 
 **Code à écrire (K2)**
 
@@ -323,12 +323,12 @@ class LivreController {
 K3. Fiche d'un livre, adresse /livres/@id
 
 @id est remplacé par le numéro du livre, par exemple /livres/5.
-- [ ] Afficher la fiche
-    - [ ] Toutes les informations du livre
-    - [ ] Un lien « Retour à la liste » qui garde la recherche en cours
-- [ ] Gérer les cas interdits
-    - [ ] Livre inexistant ou archivé : page « Page introuvable »
-    - [ ] Boutons Modifier et Archiver visibles par le gestionnaire et l'admin seulement
+- [x] Afficher la fiche
+    - [x] Toutes les informations du livre
+    - [x] Un lien « Retour à la liste » qui garde la recherche en cours
+- [x] Gérer les cas interdits
+    - [x] Livre inexistant ou archivé : page « Page introuvable »
+    - [x] Boutons Modifier et Archiver visibles par le gestionnaire et l'admin seulement
 
 **Code à écrire (K3)**
 
@@ -341,17 +341,17 @@ public static function detail(string $id): void   // GET /livres/@id:[0-9]+
 ```
 
 K4. Ajouter et modifier un livre 
-- [ ] Créer le formulaire
-    - [ ] Champs : titre, auteur, catégorie, ISBN (code du livre), année, description
-    - [ ] En modification, préremplir les champs
-    - [ ] Boutons Enregistrer et Annuler
-- [ ] Contrôler la saisie sur le serveur, dans le code PHP
-    - [ ] Titre et auteur obligatoires
-    - [ ] Année plausible et ISBN non utilisé par un autre livre
-    - [ ] Afficher l'erreur sous le champ concerné sans effacer la saisie
-- [ ] Enregistrer proprement
-    - [ ] Après l'enregistrement, rediriger vers la fiche pour éviter un double envoi
-    - [ ] Afficher « Livre enregistré »
+- [x] Créer le formulaire
+    - [x] Champs : titre, auteur, catégorie, ISBN (code du livre), année, description
+    - [x] En modification, préremplir les champs
+    - [x] Boutons Enregistrer et Annuler
+- [x] Contrôler la saisie sur le serveur, dans le code PHP
+    - [x] Titre et auteur obligatoires
+    - [x] Année plausible et ISBN non utilisé par un autre livre
+    - [x] Afficher l'erreur sous le champ concerné sans effacer la saisie
+- [x] Enregistrer proprement
+    - [x] Après l'enregistrement, rediriger vers la fiche pour éviter un double envoi
+    - [x] Afficher « Livre enregistré »
 
 **Code à écrire (K4)**
 
@@ -372,15 +372,15 @@ private static function valider(array $donnees, ?int $id = null): array  // ['ch
 K5. Archiver et restaurer
 
 Archiver, c'est cacher un livre sans l'effacer de la base.
-- [ ] Archiver
-    - [ ] Demander une confirmation
-    - [ ] Envoyer la demande par un formulaire (POST), jamais par un simple lien
-    - [ ] Noter la date dans la colonne archive_le
-- [ ] Créer la corbeille
-    - [ ] Une page qui liste les livres archivés
-    - [ ] Un bouton Restaurer qui vide archive_le
-    - [ ] Un message de confirmation après chaque action
-- [ ] Réserver au gestionnaire et à l'admin l'ajout, la modification, l'archivage et la corbeille avec GestionnaireMiddleware
+- [x] Archiver
+    - [x] Demander une confirmation
+    - [x] Envoyer la demande par un formulaire (POST), jamais par un simple lien
+    - [x] Noter la date dans la colonne archive_le
+- [x] Créer la corbeille
+    - [x] Une page qui liste les livres archivés
+    - [x] Un bouton Restaurer qui vide archive_le
+    - [x] Un message de confirmation après chaque action
+- [x] Réserver au gestionnaire et à l'admin l'ajout, la modification, l'archivage et la corbeille avec GestionnaireMiddleware
 
 **Code à écrire (K5)**
 
