@@ -138,4 +138,12 @@ class Utilisateur
         $stmt = $db->prepare($sql);
         $stmt->execute([':nom' => $nom, ':email' => $email, ':id' => $id]);
     }
+
+    public static function listerMembres(PDO $db): array
+    {
+        $sql = "SELECT id, nom, email FROM utilisateur WHERE role = 'membre' ORDER BY nom ASC";
+        $stmt = $db->prepare($sql);
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
 }

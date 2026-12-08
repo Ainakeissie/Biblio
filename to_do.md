@@ -563,19 +563,19 @@ class Emprunt {
 ```
 
 A3. Enregistrer un emprunt, branche `feature/emprunts`
-- [ ] Ajouter `Utilisateur::listerMembres(PDO $db)` (id, nom, email, rôle membre, triés par nom)
-- [ ] Créer la vue `app/views/emprunts/nouveau.php`
-    - [ ] Formulaire POST `/emprunts` : liste déroulante `membre_id`, cases `livre_ids[]` (livres disponibles), champ date `date_retour_prevue` (défaut +14 jours), champ caché `csrf`
-    - [ ] Pré-sélection depuis l'adresse (`?membre=ID`, `?livre=ID`) et conservation de la saisie en cas d'erreur
-    - [ ] Erreurs sous chaque champ + message général
-- [ ] Écrire `EmpruntController::formulaireNouveau()` et `EmpruntController::enregistrer()`
-    - [ ] Vérifier CSRF, membre valide, au moins un livre, date valide et non passée
-    - [ ] Appeler `Emprunt::creer(...)` avec la date en fin de journée (`23:59:59`)
-    - [ ] Attraper `RuntimeException` (livre pris entre-temps) : message clair, réafficher la liste à jour
-    - [ ] Succès : flash + redirection vers `/emprunts/{id}`
-- [ ] Brancher les routes avec `GestionnaireMiddleware`
-    - [ ] `GET /emprunts/nouveau`
-    - [ ] `POST /emprunts` (déclarer `/emprunts/nouveau` avant `/emprunts/@id`)
+- [x] Ajouter `Utilisateur::listerMembres(PDO $db)` (id, nom, email, rôle membre, triés par nom)
+- [x] Créer la vue `app/views/emprunts/nouveau.php`
+    - [x] Formulaire POST `/emprunts` : liste déroulante `membre_id`, cases `livre_ids[]` (livres disponibles), champ date `date_retour_prevue` (défaut +14 jours), champ caché `csrf`
+    - [x] Pré-sélection depuis l'adresse (`?membre=ID`, `?livre=ID`) et conservation de la saisie en cas d'erreur
+    - [x] Erreurs sous chaque champ + message général
+- [x] Écrire `EmpruntController::formulaireNouveau()` et `EmpruntController::enregistrer()`
+    - [x] Vérifier CSRF, membre valide, au moins un livre, date valide et non passée
+    - [x] Appeler `Emprunt::creer(...)` avec la date en fin de journée (`23:59:59`)
+    - [x] Attraper `RuntimeException` (livre pris entre-temps) : message clair, réafficher la liste à jour
+    - [x] Succès : flash + redirection vers `/emprunts/{id}`
+- [x] Brancher les routes avec `GestionnaireMiddleware`
+    - [x] `GET /emprunts/nouveau`
+    - [x] `POST /emprunts` (déclarer `/emprunts/nouveau` avant `/emprunts/@id`)
 - [ ] Tester : emprunt de 2 livres OK ; aucun livre coché = erreur ; double soumission simultanée refusée ; membre sur `/emprunts/nouveau` => 403
 
 **Code à écrire (A3)**
