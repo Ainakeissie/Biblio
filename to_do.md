@@ -1,6 +1,13 @@
 # Sprint 1 - Gestion de bibliothèque
 ## Contexte
-Application web de gestion d'une petite bibliothèque, en Flight PHP avec SQLite. Elle a deux rôles : admin (bibliothécaire) et membre. L'admin gère les livres, les membres les consultent. Chaque livre a un seul exemplaire. Les emprunts viendront au sprint 2.
+Application web de gestion d'une petite bibliothèque, en Flight PHP avec SQLite. Elle a quatre rôles : visiteur (non connecté), membre, gestionnaire (bibliothécaire) et admin. Le gestionnaire gère les livres, les membres les consultent. L'admin a tous les droits du gestionnaire et gère en plus les comptes et les rôles (la page de gestion des comptes viendra au sprint 2). Chaque livre a un seul exemplaire. Les emprunts viendront au sprint 2.
+
+| Rôle | Valeur dans la base | Droits au sprint 1 |
+|------|---------------------|--------------------|
+| Visiteur | (aucun, non connecté) | Accueil, inscription, connexion, mot de passe oublié |
+| Membre | membre | Visiteur + consulter la liste et les fiches des livres, modifier son profil |
+| Gestionnaire | gestionnaire | Membre + ajouter, modifier, archiver, restaurer les livres, corbeille |
+| Admin | admin | Gestionnaire + droits réservés aux comptes et aux rôles (sprint 2) |
 
 ## Règles communes
 - Une branche par tâche principale. Personne ne code directement sur main.
@@ -13,7 +20,7 @@ Application web de gestion d'une petite bibliothèque, en Flight PHP avec SQLite
     
 | Table | Colonnes |
 |-------|--------------------|
-| utilisateur | id, nom, email (unique), mot_de_passe, role, email_verifie_le, jeton, jeton_type, jeton_expire_le, nb_echecs, bloque_jusqua |
+| utilisateur | id, nom, email (unique), mot_de_passe, role (membre, gestionnaire ou admin), email_verifie_le, jeton, jeton_type, jeton_expire_le, nb_echecs, bloque_jusqua |
 | livre | id, titre, auteur, categorie, isbn (unique), annee, description, archive_le |
 | emprunt | id, utilisateur_id, livre_id, date_emprunt, date_retour_prevue, date_retour |
 
@@ -47,7 +54,7 @@ A2. Préparer la base du projet
     - [ ] Activer le contrôle des liens entre tables : PRAGMA foreign_keys = ON
 - [ ] Créer l'apparence commune 
     - [ ] Un modèle de page avec en-tête, menu et zone de contenu
-    - [ ] Un menu différent pour visiteur, membre et admin
+    - [ ] Un menu différent pour visiteur, membre, gestionnaire et admin
     - [ ] Une page d'accueil
     - [ ] Une page « Page introuvable » (erreur 404) avec un lien vers l'accueil
 - [ ] Créer les outils réutilisés 
@@ -83,6 +90,7 @@ function lireFlash(): ?array                    // ['type','message'] puis effac
 function csrfJeton(): string                    // jeton gardé en session
 function csrfVerifier(?string $jeton): void     // arrête avec 403 si faux
 function idConnecte(): ?int
+function estGestionnaire(): bool                // vrai pour gestionnaire et admin
 function estAdmin(): bool
 function afficher(string $vue, array $donnees = []): void  // vue dans layout.php
 
@@ -106,7 +114,7 @@ A3. Inscription et connexion, branche feature/auth
     - [ ] En cas d'erreur, afficher seulement « Identifiants incorrects »
     - [ ] Après 5 essais ratés, bloquer le compte 15 minutes
     - [ ] Déconnecter en vidant la session
-- [ ] Créer un compte admin pour les tests et noter ses accès dans le README
+- [ ] Créer un compte gestionnaire et un compte admin pour les tests et noter leurs accès dans le README
 
 **Code à écrire (A3)**
 
@@ -117,7 +125,7 @@ class Utilisateur {
     public string $nom;
     public string $email;
     public string $mot_de_passe;       // résultat de password_hash()
-    public string $role;               // 'admin' ou 'membre'
+    public string $role;               // 'membre', 'gestionnaire' ou 'admin'
     public ?string $email_verifie_le;
     public ?string $jeton;
     public ?string $jeton_type;        // 'verification' ou 'reinitialisation'
@@ -144,16 +152,17 @@ class AuthController {
 
 // Champs des formulaires : nom, email, mot_de_passe, confirmation, csrf
 // Vues : auth/inscription.php, auth/connexion.php
-// database/creer_admin.php : crée le compte admin de test
+// database/creer_comptes_test.php : crée les comptes gestionnaire et admin de test
 ```
 
 A4. Protéger les pages 
-- [ ] Créer deux contrôles (middlewares), exécutés avant d'afficher une page
+- [ ] Créer trois contrôles (middlewares), exécutés avant d'afficher une page
     - [ ] AuthMiddleware : un visiteur non connecté est renvoyé vers la connexion
-    - [ ] AdminMiddleware : un membre reçoit « Accès refusé » (erreur 403)
+    - [ ] GestionnaireMiddleware : un membre reçoit « Accès refusé » (erreur 403), le gestionnaire et l'admin passent
+    - [ ] AdminMiddleware : un membre ou un gestionnaire reçoit « Accès refusé » (erreur 403)
 - [ ] Les mettre en service
     - [ ] Regrouper les pages à protéger avec Flight::group()
-    - [ ] Ajouter dans routes.php un exemple commenté de page réservée à l'admin, envoyer sur main
+    - [ ] Ajouter dans routes.php un exemple commenté de page réservée à l'admin (par exemple /admin/utilisateurs, prévue au sprint 2), envoyer sur main
 
 **Code à écrire (A4)**
 
@@ -163,14 +172,21 @@ class AuthMiddleware {
     public function before(array $params): void   // non connecté : /connexion puis exit
 }
 
+// app/middlewares/GestionnaireMiddleware.php
+class GestionnaireMiddleware {
+    public function before(array $params): void   // ni gestionnaire ni admin : Flight::halt(403, 'Accès refusé')
+}
+
 // app/middlewares/AdminMiddleware.php
 class AdminMiddleware {
     public function before(array $params): void   // pas admin : Flight::halt(403, 'Accès refusé')
 }
 
-// Exemple dans routes.php
+// Exemples dans routes.php
 Flight::route('GET /livres/ajouter', [LivreController::class, 'formulaireAjout'])
-    ->addMiddleware(AdminMiddleware::class);
+    ->addMiddleware(GestionnaireMiddleware::class);
+// Page réservée à l'admin (sprint 2) :
+// Flight::route('GET /admin/utilisateurs', [...])->addMiddleware(AdminMiddleware::class);
 ```
 
 A5. Vérification d'e-mail et mot de passe oublié (mercredi et jeudi)
@@ -232,19 +248,19 @@ class ProfilController {
 ```
 
 **Tâches de Karl : livres**
-Travailler dans la branche feature/livres (une copie de travail séparée). Tant que la connexion n'est pas prête, ajouter $_SESSION['role'] = 'admin'; pour faire semblant d'être admin. Retirer cette ligne avant la fusion.
+Travailler dans la branche feature/livres (une copie de travail séparée). Tant que la connexion n'est pas prête, ajouter $_SESSION['role'] = 'gestionnaire'; pour faire semblant d'être gestionnaire. Retirer cette ligne avant la fusion.
 
 K1. Préparer les livres 
-- [ ] Créer des livres d'essai
-    - [ ] Dans database/seed.sql, écrire au moins 30 livres de catégories différentes
-    - [ ] Charger ce fichier dans la base
-- [ ] Écrire les requêtes SQL dans app/models/Livre.php
-    - [ ] Lister et compter les livres
-    - [ ] Trouver un livre par son numéro (id)
-    - [ ] Ajouter et modifier un livre
-    - [ ] Archiver et restaurer un livre
-    - [ ] Utiliser des requêtes préparées : les valeurs saisies sont envoyées séparément du SQL
-- [ ] Créer LivreController.php, qui reçoit les demandes et choisit la page à afficher
+- [x] Créer des livres d'essai
+    - [x] Dans database/seed.sql, écrire au moins 30 livres de catégories différentes
+    - [x] Charger ce fichier dans la base
+- [x] Écrire les requêtes SQL dans app/models/Livre.php
+    - [x] Lister et compter les livres
+    - [x] Trouver un livre par son numéro (id)
+    - [x] Ajouter et modifier un livre
+    - [x] Archiver et restaurer un livre
+    - [x] Utiliser des requêtes préparées : les valeurs saisies sont envoyées séparément du SQL
+- [x] Créer LivreController.php, qui reçoit les demandes et choisit la page à afficher
 
 **Code à écrire (K1)**
 
@@ -276,19 +292,19 @@ class Livre {
 ```
 
 K2. Liste des livres, adresse /livres (mardi)
-- [ ] Afficher les livres
-    - [ ] Un tableau avec titre, auteur, catégorie et année
-    - [ ] Ne pas montrer les livres archivés
-    - [ ] Afficher « Aucun livre trouvé » quand il n'y a rien
-- [ ] Aider à trouver un livre
-    - [ ] Un champ de recherche par titre ou auteur
-    - [ ] Un menu déroulant pour filtrer par catégorie
-    - [ ] Un clic sur un titre de colonne pour trier (colonnes autorisées seulement)
-- [ ] Découper en pages (pagination)
-    - [ ] Charger 10 livres à la fois avec LIMIT et OFFSET
-    - [ ] Ajouter les boutons Précédent et Suivant
-    - [ ] Trier tous les livres, pas seulement la page affichée
-    - [ ] Garder recherche, filtre et page dans l'adresse du navigateur
+- [x] Afficher les livres
+    - [x] Un tableau avec titre, auteur, catégorie et année
+    - [x] Ne pas montrer les livres archivés
+    - [x] Afficher « Aucun livre trouvé » quand il n'y a rien
+- [x] Aider à trouver un livre
+    - [x] Un champ de recherche par titre ou auteur
+    - [x] Un menu déroulant pour filtrer par catégorie
+    - [x] Un clic sur un titre de colonne pour trier (colonnes autorisées seulement)
+- [x] Découper en pages (pagination)
+    - [x] Charger 10 livres à la fois avec LIMIT et OFFSET
+    - [x] Ajouter les boutons Précédent et Suivant
+    - [x] Trier tous les livres, pas seulement la page affichée
+    - [x] Garder recherche, filtre et page dans l'adresse du navigateur
 
 **Code à écrire (K2)**
 
@@ -307,12 +323,12 @@ class LivreController {
 K3. Fiche d'un livre, adresse /livres/@id
 
 @id est remplacé par le numéro du livre, par exemple /livres/5.
-- [ ] Afficher la fiche
-    - [ ] Toutes les informations du livre
-    - [ ] Un lien « Retour à la liste » qui garde la recherche en cours
-- [ ] Gérer les cas interdits
-    - [ ] Livre inexistant ou archivé : page « Page introuvable »
-    - [ ] Boutons Modifier et Archiver visibles par l'admin seulement
+- [x] Afficher la fiche
+    - [x] Toutes les informations du livre
+    - [x] Un lien « Retour à la liste » qui garde la recherche en cours
+- [x] Gérer les cas interdits
+    - [x] Livre inexistant ou archivé : page « Page introuvable »
+    - [x] Boutons Modifier et Archiver visibles par le gestionnaire et l'admin seulement
 
 **Code à écrire (K3)**
 
@@ -325,22 +341,22 @@ public static function detail(string $id): void   // GET /livres/@id:[0-9]+
 ```
 
 K4. Ajouter et modifier un livre 
-- [ ] Créer le formulaire
-    - [ ] Champs : titre, auteur, catégorie, ISBN (code du livre), année, description
-    - [ ] En modification, préremplir les champs
-    - [ ] Boutons Enregistrer et Annuler
-- [ ] Contrôler la saisie sur le serveur, dans le code PHP
-    - [ ] Titre et auteur obligatoires
-    - [ ] Année plausible et ISBN non utilisé par un autre livre
-    - [ ] Afficher l'erreur sous le champ concerné sans effacer la saisie
-- [ ] Enregistrer proprement
-    - [ ] Après l'enregistrement, rediriger vers la fiche pour éviter un double envoi
-    - [ ] Afficher « Livre enregistré »
+- [x] Créer le formulaire
+    - [x] Champs : titre, auteur, catégorie, ISBN (code du livre), année, description
+    - [x] En modification, préremplir les champs
+    - [x] Boutons Enregistrer et Annuler
+- [x] Contrôler la saisie sur le serveur, dans le code PHP
+    - [x] Titre et auteur obligatoires
+    - [x] Année plausible et ISBN non utilisé par un autre livre
+    - [x] Afficher l'erreur sous le champ concerné sans effacer la saisie
+- [x] Enregistrer proprement
+    - [x] Après l'enregistrement, rediriger vers la fiche pour éviter un double envoi
+    - [x] Afficher « Livre enregistré »
 
 **Code à écrire (K4)**
 
 ```
-// Ajouter dans LivreController (routes admin)
+// Ajouter dans LivreController (routes gestionnaire)
 public static function formulaireAjout(): void          // GET  /livres/ajouter
 public static function ajouter(): void                  // POST /livres/ajouter
 public static function formulaireModif(string $id): void // GET  /livres/@id/modifier
@@ -356,20 +372,20 @@ private static function valider(array $donnees, ?int $id = null): array  // ['ch
 K5. Archiver et restaurer
 
 Archiver, c'est cacher un livre sans l'effacer de la base.
-- [ ] Archiver
-    - [ ] Demander une confirmation
-    - [ ] Envoyer la demande par un formulaire (POST), jamais par un simple lien
-    - [ ] Noter la date dans la colonne archive_le
-- [ ] Créer la corbeille
-    - [ ] Une page qui liste les livres archivés
-    - [ ] Un bouton Restaurer qui vide archive_le
-    - [ ] Un message de confirmation après chaque action
-- [ ] Réserver à l'admin l'ajout, la modification, l'archivage et la corbeille avec AdminMiddleware
+- [x] Archiver
+    - [x] Demander une confirmation
+    - [x] Envoyer la demande par un formulaire (POST), jamais par un simple lien
+    - [x] Noter la date dans la colonne archive_le
+- [x] Créer la corbeille
+    - [x] Une page qui liste les livres archivés
+    - [x] Un bouton Restaurer qui vide archive_le
+    - [x] Un message de confirmation après chaque action
+- [x] Réserver au gestionnaire et à l'admin l'ajout, la modification, l'archivage et la corbeille avec GestionnaireMiddleware
 
 **Code à écrire (K5)**
 
 ```
-// Ajouter dans LivreController (routes admin)
+// Ajouter dans LivreController (routes gestionnaire)
 public static function archiver(string $id): void    // POST /livres/@id/archiver
 public static function corbeille(): void             // GET  /livres/corbeille
 public static function restaurer(string $id): void   // POST /livres/@id/restaurer
@@ -388,7 +404,8 @@ k6. Fusion et tests
 | Un membre tape l'adresse d'ajout d'un livre | Accès refusé (403) |
 | Une adresse inexistante est saisie | Page 404 |
 | Un formulaire invalide est envoyé | Erreurs affichées, saisie conservée |
-| L'admin archive puis restaure un livre | Le livre disparaît puis réapparaît |
+| Le gestionnaire archive puis restaure un livre | Le livre disparaît puis réapparaît |
+| L'admin ajoute un livre | Autorisé (l'admin a aussi les droits du gestionnaire) |
 | Un lien de réinitialisation est réutilisé | Lien refusé |
 
-Le sprint est terminé quand ces six scénarios passent sur main après un clone neuf.En cas de retard d'Aina, la vérification d'e-mail passe au sprint 2. 
+Le sprint est terminé quand ces sept scénarios passent sur main après un clone neuf.En cas de retard d'Aina, la vérification d'e-mail passe au sprint 2. 
