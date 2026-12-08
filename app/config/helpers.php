@@ -1,45 +1,64 @@
-<?php 
-function afficher($vue, $donnees = []){
-    extract($donnees);
-    ob_start();
-    require __DIR__ . '/../views/' . $vue . '.php';
-    $contenu = ob_get_clean();
-    require __DIR__.'/../views/layout.php';
-}
+<?php
 
-function estAdmin(){
-    return isset($_SESSION['role']) && $_SESSION['role'] === 'admin';
-}
-
-function idConnecte(){
-    return $_SESSION['id'] ?? null;
-}
-
-function e(?string $text): string
+function e($texte)
 {
-    return htmlspecialchars($text ?? '', ENT_QUOTES, 'UTF-8');
+    return htmlspecialchars($texte ?? '', ENT_QUOTES, 'UTF-8');
 }
 
-function flash($type, $message){
+function flash($type, $message)
+{
     $_SESSION['flash'] = ['type' => $type, 'message' => $message];
 }
 
-function lireFlash() {
-    if(isset($_SESSION['flash'])){
-        $flash = $_SESSION['flash'];
+function lireFlash()
+{
+    if (isset($_SESSION['flash'])) {
+        $message = $_SESSION['flash'];
         unset($_SESSION['flash']);
-        return $flash;
+        return $message;
     }
     return null;
 }
 
-function csrfJeton() {
-    if(empty($_SESSION['csrf_jeton'])) {
-        $_SESSION['csrf_jeton'] = bin2hex(random_bytes(32));
+function csrfJeton()
+{
+    if (empty($_SESSION['csrf'])) {
+        $_SESSION['csrf'] = bin2hex(random_bytes(16));
     }
-    return $_SESSION['csrf_jeton'];
+    return $_SESSION['csrf'];
 }
 
-function csrfVerifier(?string $jeton): bool {
-    return isset($_SESSION['csrf_jeton']) && hash_equals($_SESSION['csrf_jeton'], $jeton);
+function csrfVerifier($jeton)
+{
+    if (empty($jeton) || empty($_SESSION['csrf']) || $jeton !== $_SESSION['csrf']) {
+        Flight::halt(403, 'Acces refuse');
+    }
+}
+
+function idConnecte()
+{
+    return $_SESSION['user_id'] ?? null;
+}
+
+function estGestionnaire()
+{
+    return isset($_SESSION['role']) && ($_SESSION['role'] === 'gestionnaire' || $_SESSION['role'] === 'admin');
+}
+
+function estAdmin()
+{
+    return isset($_SESSION['role']) && $_SESSION['role'] === 'admin';
+}
+
+function afficher($vue, $donnees = [])
+{
+    extract($donnees);
+    $vueFichier = __DIR__ . '/../views/' . $vue . '.php';
+    include __DIR__ . '/../views/layout.php';
+}
+
+function ecrireLien($email, $lien)
+{
+    $ligne = date('Y-m-d H:i:s') . ' | ' . $email . ' | ' . $lien . "\n";
+    file_put_contents(__DIR__ . '/../../emails.log', $ligne, FILE_APPEND);
 }
