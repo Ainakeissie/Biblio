@@ -3,28 +3,44 @@ $livresNouveautes = $livresNouveautes ?? [];
 $livresCatalogue = $livresCatalogue ?? [];
 $categories = $categories ?? [];
 $nbLivres = (int) ($nbLivres ?? count($livresCatalogue));
-$nbCategories = (int) ($nbCategories ?? count($categories));
+$nomsCategories = array_values(array_filter(array_map(static function ($cat) {
+    return is_array($cat) ? (string) ($cat['nom'] ?? '') : (string) $cat;
+}, $categories), static function ($nom) {
+    return $nom !== '';
+}));
+$nbCategories = (int) ($nbCategories ?? count($nomsCategories));
 $nbEmprunts = (int) ($nbEmprunts ?? 0);
 $nbMembres = (int) ($nbMembres ?? 0);
 
 $filtresNouveautes = [];
 foreach ($livresNouveautes as $livre) {
-    if (!empty($livre->categorie) && !in_array($livre->categorie, $filtresNouveautes, true)) {
-        $filtresNouveautes[] = $livre->categorie;
+    $nomCat = $livre->categorie_nom ?? $livre->categorie ?? null;
+    if (!empty($nomCat) && !in_array($nomCat, $filtresNouveautes, true)) {
+        $filtresNouveautes[] = $nomCat;
         if (count($filtresNouveautes) >= 5) {
             break;
         }
     }
 }
 
-$filtresCatalogue = array_slice($categories, 0, 7);
+$categoriesPreferees = ['Roman', 'Science-Fiction', 'Fantasy', 'Policier', 'Jeunesse', 'Philosophie', 'Informatique'];
+$filtresCatalogue = array_values(array_intersect($categoriesPreferees, $nomsCategories));
+foreach ($nomsCategories as $cat) {
+    if (count($filtresCatalogue) >= 7) {
+        break;
+    }
+    if (!in_array($cat, $filtresCatalogue, true)) {
+        $filtresCatalogue[] = $cat;
+    }
+}
 
 $mapperLivre = static function ($livre): array {
+    $nomCat = $livre->categorie_nom ?? $livre->categorie ?? 'Général';
     return [
         'id' => (int) $livre->id,
         'titre' => (string) $livre->titre,
         'auteur' => (string) $livre->auteur,
-        'categorie' => (string) ($livre->categorie ?? 'Général'),
+        'categorie' => (string) $nomCat,
         'annee' => $livre->annee !== null ? (int) $livre->annee : null,
         'theme' => ((int) $livre->id) % 8,
     ];
@@ -32,91 +48,9 @@ $mapperLivre = static function ($livre): array {
 
 $jsonNouveautes = array_map($mapperLivre, $livresNouveautes);
 $jsonCatalogue = array_map($mapperLivre, $livresCatalogue);
-$messageFlash = lireFlash();
-$estConnecte = idConnecte() !== null;
+$pageCourante = 'accueil';
+include __DIR__ . '/partials/public_header.php';
 ?>
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= e($titre ?? 'Biblio — Bibliothèque en ligne') ?></title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/css/landing.css">
-</head>
-<body>
-
-    <header class="site-header">
-        <div class="container header-inner">
-            <a href="/" class="brand-logo" aria-label="Accueil Biblio">
-                <svg class="brand-icon" viewBox="0 0 36 30" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                    <path d="M18 6.5C14.2 3.8 8.4 3.2 3 4.8V24.5C8.4 22.8 14.2 23.4 18 26.2C21.8 23.4 27.6 22.8 33 24.5V4.8C27.6 3.2 21.8 3.8 18 6.5Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
-                    <path d="M18 6.5V26.2" stroke="currentColor" stroke-width="2"/>
-                    <path d="M7.5 9.8C10.4 9.3 13.1 9.6 15 10.6M7.5 14.3C10.4 13.8 13.1 14.1 15 15.1M28.5 9.8C25.6 9.3 22.9 9.6 21 10.6M28.5 14.3C25.6 13.8 22.9 14.1 21 15.1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
-                </svg>
-                <span class="brand-text">
-                    <span class="brand-name">Biblio</span>
-                    <span class="brand-sub">Bibliothèque en ligne</span>
-                </span>
-            </a>
-
-            <nav class="main-nav" aria-label="Navigation principale">
-                <a href="#catalogue" class="nav-link">Catalogue</a>
-                <a href="#nouveautes" class="nav-link">Nouveautés</a>
-                <a href="#chiffres" class="nav-link">En chiffres</a>
-                <a href="/livres" class="nav-link">Tous les livres</a>
-
-                <div class="nav-more-wrap">
-                    <button type="button" class="nav-more-btn" id="navMoreBtn" aria-expanded="false" aria-label="Plus d'options">•••</button>
-                    <div class="nav-dropdown" id="navDropdown">
-                        <?php if (!$estConnecte) { ?>
-                            <a href="/connexion">Connexion</a>
-                            <a href="/inscription">Créer un compte</a>
-                            <a href="/mot-de-passe-oublie">Mot de passe oublié</a>
-                        <?php } else { ?>
-                            <a href="/profil">Mon profil</a>
-                            <?php if (estGestionnaire()) { ?>
-                                <a href="/livres/ajouter">Ajouter un livre</a>
-                                <a href="/emprunts/nouveau">Nouvel emprunt</a>
-                                <a href="/livres/corbeille">Corbeille</a>
-                            <?php } ?>
-                            <?php if (estAdmin()) { ?>
-                                <a href="/admin/utilisateurs">Administration</a>
-                            <?php } ?>
-                            <form method="post" action="/deconnexion">
-                                <input type="hidden" name="csrf" value="<?= e(csrfJeton()) ?>">
-                                <button type="submit">Déconnexion</button>
-                            </form>
-                        <?php } ?>
-                    </div>
-                </div>
-            </nav>
-
-            <div class="header-actions">
-                <a href="<?= $estConnecte ? '/profil' : '/connexion' ?>" class="icon-square-btn" title="<?= $estConnecte ? 'Mon profil' : 'Connexion' ?>" aria-label="<?= $estConnecte ? 'Mon profil' : 'Connexion' ?>">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-                        <circle cx="12" cy="7" r="4"/>
-                    </svg>
-                </a>
-                <a href="#catalogue" class="icon-square-btn" title="Explorer le catalogue" aria-label="Explorer le catalogue">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
-                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
-                    </svg>
-                    <span class="icon-badge"><?= $nbLivres ?></span>
-                </a>
-            </div>
-        </div>
-    </header>
-
-    <?php if ($messageFlash) { ?>
-        <div class="container">
-            <div class="landing-flash"><?= e($messageFlash['message']) ?></div>
-        </div>
-    <?php } ?>
 
     <main>
         <!-- HERO SECTION -->
@@ -134,7 +68,7 @@ $estConnecte = idConnecte() !== null;
                     <a href="#catalogue" class="hero-cta">Voir le catalogue</a>
                 </div>
                 <div class="hero-visual">
-                    <img src="/images/hero-book.png" alt="Livre ouvert entouré de feuilles d'automne">
+                    <img src="/images/hero-book.jpg" alt="Livre ouvert entouré de feuilles d'automne">
                 </div>
             </div>
         </section>
@@ -208,7 +142,7 @@ $estConnecte = idConnecte() !== null;
                     <svg class="promo-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <line x1="4" y1="12" x2="20" y2="12"/><polyline points="14 6 20 12 14 18"/>
                     </svg>
-                    <img src="/images/promo-youth.png" alt="Enfant lisant un livre en plein air">
+                    <img src="/images/promo-youth.jpg" alt="Enfant lisant un livre en plein air">
                     <div class="promo-content">
                         <h3>Découvrez nos récits Jeunesse, Contes et Classiques !</h3>
                         <p>Explorez <?= $nbCategories ?> univers littéraires sélectionnés pour tous les lecteurs</p>
@@ -219,7 +153,7 @@ $estConnecte = idConnecte() !== null;
                     <svg class="promo-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <line x1="4" y1="12" x2="20" y2="12"/><polyline points="14 6 20 12 14 18"/>
                     </svg>
-                    <img src="/images/promo-gift.png" alt="Lectrice tenant un livre rouge">
+                    <img src="/images/promo-gift.jpg" alt="Lectrice tenant un livre rouge">
                     <div class="promo-content">
                         <h3>Empruntez vos lectures pendant <?= DUREE_EMPRUNT_JOURS ?> jours gratuitement !</h3>
                         <p><?= $estConnecte ? 'Accédez à votre espace membre' : 'Créez votre compte lecteur en quelques instants' ?></p>
@@ -329,48 +263,6 @@ $estConnecte = idConnecte() !== null;
             </div>
         </section>
     </main>
-
-    <footer class="site-footer">
-        <div class="container header-inner">
-            <a href="/" class="brand-logo">
-                <svg class="brand-icon" viewBox="0 0 36 30" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                    <path d="M18 6.5C14.2 3.8 8.4 3.2 3 4.8V24.5C8.4 22.8 14.2 23.4 18 26.2C21.8 23.4 27.6 22.8 33 24.5V4.8C27.6 3.2 21.8 3.8 18 6.5Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
-                    <path d="M18 6.5V26.2" stroke="currentColor" stroke-width="2"/>
-                </svg>
-                <span class="brand-text">
-                    <span class="brand-name">Biblio</span>
-                    <span class="brand-sub">Bibliothèque en ligne</span>
-                </span>
-            </a>
-
-            <nav class="main-nav" aria-label="Navigation pied de page">
-                <a href="#catalogue" class="nav-link">Catalogue</a>
-                <a href="#nouveautes" class="nav-link">Nouveautés</a>
-                <a href="#chiffres" class="nav-link">En chiffres</a>
-                <a href="<?= $estConnecte ? '/profil' : '/connexion' ?>" class="nav-link"><?= $estConnecte ? 'Mon profil' : 'Connexion' ?></a>
-                <a href="/livres" class="nav-link">Tous les livres</a>
-            </nav>
-
-            <div class="header-actions">
-                <a href="<?= $estConnecte ? '/profil' : '/connexion' ?>" class="icon-square-btn" aria-label="Espace membre">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-                        <circle cx="12" cy="7" r="4"/>
-                    </svg>
-                </a>
-                <a href="#catalogue" class="icon-square-btn" aria-label="Catalogue">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
-                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
-                    </svg>
-                    <span class="icon-badge"><?= $nbLivres ?></span>
-                </a>
-            </div>
-        </div>
-    </footer>
-    <div class="footer-bottom-bar">
-        © <?= date('Y') ?> Biblio — Application de gestion de bibliothèque
-    </div>
 
     <script id="landing-data" type="application/json"><?= json_encode([
         'nouveautes' => $jsonNouveautes,
@@ -564,21 +456,6 @@ $estConnecte = idConnecte() !== null;
                 catalogueShelf.selectCategory(jumpBanner.dataset.jumpCategory);
             }
         });
-
-        const moreBtn = document.getElementById('navMoreBtn');
-        const dropdown = document.getElementById('navDropdown');
-        if (moreBtn && dropdown) {
-            moreBtn.addEventListener('click', function (e) {
-                e.stopPropagation();
-                const open = dropdown.classList.toggle('is-open');
-                moreBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-            });
-            document.addEventListener('click', function () {
-                dropdown.classList.remove('is-open');
-                moreBtn.setAttribute('aria-expanded', 'false');
-            });
-        }
     })();
     </script>
-</body>
-</html>
+<?php include __DIR__ . '/partials/public_footer.php'; ?>
