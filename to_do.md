@@ -666,8 +666,8 @@ K1. Catégories, branche `feature/categories`
     - [x] `lister()` : catégories avec nombre de livres non archivés (LEFT JOIN + COUNT), triées par nom
     - [x] `nomExiste()` : insensible à la casse
     - [x] `creer()` : INSERT et retour de l'id
-- [ ] Adapter `Livre` au passage `categorie` -> `categorie_id`
-    - [ ] `categorie_id` + `categorie_nom` (jointure), filtre/tri adaptés, `creer()`/`modifier()` enregistrent `categorie_id`
+- [x] Adapter `Livre` au passage `categorie` -> `categorie_id`
+    - [x] `categorie_id` + `categorie_nom` (jointure), filtre/tri adaptés, `creer()`/`modifier()` enregistrent `categorie_id`
 - [ ] Adapter vues/contrôleur livres : liste déroulante catégorie dans le formulaire, affichage `categorie_nom`, filtre par `categorie_id`
 - [ ] Page `/categories` (GestionnaireMiddleware) : liste + formulaire d'ajout (nom obligatoire, doublon refusé, CSRF)
 - [ ] Tester : doublon refusé ; livre créé avec catégorie ; filtre liste OK ; membre sur `/categories` => 403
