@@ -525,15 +525,15 @@ function libelleStatut(string $statut): string       // 'en_retard' -> 'En retar
 
 A2. Modèle Emprunt, branche `feature/emprunts`
 - [ ] Créer la branche depuis `main` à jour (après fusion migration)
-- [ ] Créer les fichiers : `app/models/Emprunt.php`, `app/controllers/EmpruntController.php`, `app/views/emprunts/nouveau.php`, `app/views/emprunts/fiche.php`
-- [ ] Écrire `creer()`
-    - [ ] Transaction : insérer l'emprunt, récupérer l'id, insérer les lignes dans `ligne_emprunt`
-    - [ ] `commit()` en cas de succès ; `rollBack()` + `RuntimeException('Un livre n est plus disponible')` si un livre est déjà emprunté
-- [ ] Écrire `trouver()`, `lignes()` (jointure sur livre, une seule requête, pas de N+1) et `ligneAppartient()`
-- [ ] Écrire `retourner()` : `UPDATE ligne_emprunt SET date_retour = ? WHERE id = ? AND date_retour IS NULL`
-- [ ] Écrire `livresDisponibles()` : non archivés, sans ligne non rendue, recherche facultative (titre/auteur), triés par titre
-- [ ] Écrire `livreEstEmprunte()` et `historiqueLivre()`
-- [ ] Écrire `lister()` et `compter()` (filtres membre/statut, jointures, statut calculé)
+- [x] Créer les fichiers : `app/models/Emprunt.php`, `app/controllers/EmpruntController.php`, `app/views/emprunts/nouveau.php`, `app/views/emprunts/fiche.php`
+- [x] Écrire `creer()`
+    - [x] Transaction : insérer l'emprunt, récupérer l'id, insérer les lignes dans `ligne_emprunt`
+    - [x] `commit()` en cas de succès ; `rollBack()` + `RuntimeException('Un livre n est plus disponible')` si un livre est déjà emprunté
+- [x] Écrire `trouver()`, `lignes()` (jointure sur livre, une seule requête, pas de N+1) et `ligneAppartient()`
+- [x] Écrire `retourner()` : `UPDATE ligne_emprunt SET date_retour = ? WHERE id = ? AND date_retour IS NULL`
+- [x] Écrire `livresDisponibles()` : non archivés, sans ligne non rendue, recherche facultative (titre/auteur), triés par titre
+- [x] Écrire `livreEstEmprunte()` et `historiqueLivre()`
+- [x] Écrire `lister()` et `compter()` (filtres membre/statut, jointures, statut calculé)
 
 **Code à écrire (A2)**
 ```
