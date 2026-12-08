@@ -18,6 +18,7 @@
                 <?php if (isset($_SESSION['role']) && ($_SESSION['role'] === 'gestionnaire' || $_SESSION['role'] === 'admin')) { ?>
                     <a href="/livres/ajouter">Ajouter un livre</a>
                     <a href="/livres/corbeille">Corbeille</a>
+                    <a href="/categories">Categories</a>
                 <?php } ?>
                 <?php if (isset($_SESSION['role']) && $_SESSION['role'] === 'admin') { ?>
                     <a href="/admin/utilisateurs">Administration</a>

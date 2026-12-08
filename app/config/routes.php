@@ -21,6 +21,13 @@ Flight::group('', function () {
     Flight::route('POST /profil/mot-de-passe', [ProfilController::class, 'changerMotDePasse']);
 }, [new AuthMiddleware()]);
 
+require __DIR__ . '/routes_livres.php';
+
+Flight::group('', function () {
+    Flight::route('GET /categories', [CategorieController::class, 'liste']);
+    Flight::route('POST /categories', [CategorieController::class, 'ajouter']);
+}, [new GestionnaireMiddleware()]);
+
 // Flight::route('GET /livres/ajouter', [LivreController::class, 'formulaireAjout'])->addMiddleware(GestionnaireMiddleware::class);
 // Flight::route('GET /admin/utilisateurs', [AdminController::class, 'liste'])->addMiddleware(AdminMiddleware::class);
 
