@@ -5,7 +5,8 @@ class Livre
     public int $id;
     public string $titre;
     public string $auteur;
-    public ?string $categorie;
+    public ?int $categorie_id;
+    public ?string $categorie_nom;
     public ?string $isbn;
     public ?int $annee;
     public ?string $description;
@@ -13,28 +14,39 @@ class Livre
 
     public static function lister(PDO $db, array $filtres, string $tri = 'titre', string $sens = 'asc', int $page = 1, int $parPage = 10): array
     {
-        $colonnes = ['titre', 'auteur', 'categorie', 'annee'];
-        if (!in_array($tri, $colonnes, true)) {
-            $tri = 'titre';
-        }
+        $colonnes = [
+            'titre' => 'l.titre',
+            'auteur' => 'l.auteur',
+            'categorie' => 'c.nom',
+            'categorie_nom' => 'c.nom',
+            'annee' => 'l.annee',
+        ];
+        $tri = $colonnes[$tri] ?? 'l.titre';
         $sens = strtolower($sens) === 'desc' ? 'DESC' : 'ASC';
-        $where = 'WHERE archive_le IS NULL';
+        $where = 'WHERE l.archive_le IS NULL';
         $params = [];
         if (!empty($filtres['recherche'])) {
-            $where .= ' AND (titre LIKE :recherche OR auteur LIKE :recherche)';
+            $where .= ' AND (l.titre LIKE :recherche OR l.auteur LIKE :recherche)';
             $params[':recherche'] = '%' . $filtres['recherche'] . '%';
         }
-        if (!empty($filtres['categorie'])) {
-            $where .= ' AND categorie = :categorie';
-            $params[':categorie'] = $filtres['categorie'];
+        $categorieId = $filtres['categorie_id'] ?? $filtres['categorie'] ?? null;
+        if ($categorieId !== null && $categorieId !== '') {
+            $where .= ' AND l.categorie_id = :categorie_id';
+            $params[':categorie_id'] = (int) $categorieId;
         }
         $page = max(1, $page);
         $parPage = max(1, $parPage);
         $offset = ($page - 1) * $parPage;
-        $sql = "SELECT * FROM livre $where ORDER BY $tri $sens LIMIT :limit OFFSET :offset";
+        $sql = "SELECT l.*, c.nom AS categorie_nom
+                FROM livre l
+                LEFT JOIN categorie c ON c.id = l.categorie_id
+                $where
+                ORDER BY $tri $sens
+                LIMIT :limit OFFSET :offset";
         $stmt = $db->prepare($sql);
         foreach ($params as $nom => $valeur) {
-            $stmt->bindValue($nom, $valeur, PDO::PARAM_STR);
+            $type = $nom === ':categorie_id' ? PDO::PARAM_INT : PDO::PARAM_STR;
+            $stmt->bindValue($nom, $valeur, $type);
         }
         $stmt->bindValue(':limit', $parPage, PDO::PARAM_INT);
         $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
@@ -44,17 +56,18 @@ class Livre
 
     public static function compter(PDO $db, array $filtres): int
     {
-        $where = 'WHERE archive_le IS NULL';
+        $where = 'WHERE l.archive_le IS NULL';
         $params = [];
         if (!empty($filtres['recherche'])) {
-            $where .= ' AND (titre LIKE :recherche OR auteur LIKE :recherche)';
+            $where .= ' AND (l.titre LIKE :recherche OR l.auteur LIKE :recherche)';
             $params[':recherche'] = '%' . $filtres['recherche'] . '%';
         }
-        if (!empty($filtres['categorie'])) {
-            $where .= ' AND categorie = :categorie';
-            $params[':categorie'] = $filtres['categorie'];
+        $categorieId = $filtres['categorie_id'] ?? $filtres['categorie'] ?? null;
+        if ($categorieId !== null && $categorieId !== '') {
+            $where .= ' AND l.categorie_id = :categorie_id';
+            $params[':categorie_id'] = (int) $categorieId;
         }
-        $sql = "SELECT COUNT(*) FROM livre $where";
+        $sql = "SELECT COUNT(*) FROM livre l $where";
         $stmt = $db->prepare($sql);
         $stmt->execute($params);
         return (int) $stmt->fetchColumn();
@@ -62,9 +75,12 @@ class Livre
 
     public static function trouver(PDO $db, int $id, bool $avecArchives = false)
     {
-        $sql = 'SELECT * FROM livre WHERE id = :id';
+        $sql = 'SELECT l.*, c.nom AS categorie_nom
+                FROM livre l
+                LEFT JOIN categorie c ON c.id = l.categorie_id
+                WHERE l.id = :id';
         if (!$avecArchives) {
-            $sql .= ' AND archive_le IS NULL';
+            $sql .= ' AND l.archive_le IS NULL';
         }
         $stmt = $db->prepare($sql);
         $stmt->execute([':id' => $id]);
@@ -77,12 +93,12 @@ class Livre
 
     public static function creer(PDO $db, array $donnees)
     {
-        $sql = 'INSERT INTO livre (titre, auteur, categorie, isbn, annee, description) VALUES (:titre, :auteur, :categorie, :isbn, :annee, :description)';
+        $sql = 'INSERT INTO livre (titre, auteur, categorie_id, isbn, annee, description) VALUES (:titre, :auteur, :categorie_id, :isbn, :annee, :description)';
         $stmt = $db->prepare($sql);
         $stmt->execute([
             ':titre' => $donnees['titre'],
             ':auteur' => $donnees['auteur'],
-            ':categorie' => $donnees['categorie'] ?? null,
+            ':categorie_id' => $donnees['categorie_id'] ?? null,
             ':isbn' => $donnees['isbn'] ?? null,
             ':annee' => $donnees['annee'] ?? null,
             ':description' => $donnees['description'] ?? null,
@@ -92,12 +108,12 @@ class Livre
 
     public static function modifier(PDO $db, int $id, array $donnees)
     {
-        $sql = 'UPDATE livre SET titre = :titre, auteur = :auteur, categorie = :categorie, isbn = :isbn, annee = :annee, description = :description WHERE id = :id';
+        $sql = 'UPDATE livre SET titre = :titre, auteur = :auteur, categorie_id = :categorie_id, isbn = :isbn, annee = :annee, description = :description WHERE id = :id';
         $stmt = $db->prepare($sql);
         $stmt->execute([
             ':titre' => $donnees['titre'],
             ':auteur' => $donnees['auteur'],
-            ':categorie' => $donnees['categorie'] ?? null,
+            ':categorie_id' => $donnees['categorie_id'] ?? null,
             ':isbn' => $donnees['isbn'] ?? null,
             ':annee' => $donnees['annee'] ?? null,
             ':description' => $donnees['description'] ?? null,
@@ -121,9 +137,9 @@ class Livre
 
     public static function categories(PDO $db)
     {
-        $sql = "SELECT DISTINCT categorie FROM livre WHERE archive_le IS NULL AND categorie IS NOT NULL AND categorie <> '' ORDER BY categorie";
+        $sql = 'SELECT id, nom FROM categorie ORDER BY nom';
         $stmt = $db->query($sql);
-        return $stmt->fetchAll(PDO::FETCH_COLUMN);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
     public static function isbnExiste($db, $isbn, $saufId = null)
@@ -141,7 +157,11 @@ class Livre
 
     public static function listerArchives($db)
     {
-        $sql = 'SELECT * FROM livre WHERE archive_le IS NOT NULL ORDER BY archive_le DESC';
+        $sql = 'SELECT l.*, c.nom AS categorie_nom
+                FROM livre l
+                LEFT JOIN categorie c ON c.id = l.categorie_id
+                WHERE l.archive_le IS NOT NULL
+                ORDER BY l.archive_le DESC';
         $stmt = $db->query($sql);
         return $stmt->fetchAll(PDO::FETCH_CLASS, self::class);
     }
