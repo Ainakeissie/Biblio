@@ -699,8 +699,8 @@ K2. Disponibilité des livres et règle d'archivage, branche `feature/disponibil
 - [x] Bloquer l'archivage d'un livre emprunté
     - [x] Dans `LivreController::archiver()`, vérifier `Emprunt::livreEstEmprunte()` avant d'archiver
     - [x] Si emprunté : flash erreur + redirection, pas d'archivage
-- [ ] Ajouter le bouton « Emprunter ce livre » (gestionnaire/admin) vers `/emprunts/nouveau?livre=ID` quand le livre est disponible
-- [ ] Tester : livre emprunté non archivable ; livre disponible archivable ; indicateur cohérent
+- [x] Ajouter le bouton « Emprunter ce livre » (gestionnaire/admin) vers `/emprunts/nouveau?livre=ID` quand le livre est disponible
+- [x] Tester : livre emprunté non archivable ; livre disponible archivable ; indicateur cohérent
 
 **Code à écrire (K2)**
 ```
