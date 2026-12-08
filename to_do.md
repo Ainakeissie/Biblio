@@ -45,21 +45,21 @@ A2. Préparer la base du projet
 - [x] Installer Flight
     - [x] Dans le dossier du projet, lancer composer require flightphp/core
     - [x] Créer les dossiers app/config, app/controllers (actions), app/models (requêtes SQL), app/middlewares (contrôles d'accès), app/views (pages), database, public
-- [ ] Créer le point d'entrée de l'application
-    - [ ] Créer public/index.php, le fichier qui reçoit toutes les demandes
-    - [ ] Y charger Flight, démarrer la session, puis appeler Flight::start()
-    - [ ] Vérifier qu'une adresse comme /livres fonctionne sans écrire index.php dedans
-- [ ] Connecter l'application à la base SQLite
-    - [ ] Créer la connexion avec Flight::register() et PDO (l'outil PHP d'accès aux bases)
-    - [ ] Activer le contrôle des liens entre tables : PRAGMA foreign_keys = ON
-- [ ] Créer l'apparence commune 
-    - [ ] Un modèle de page avec en-tête, menu et zone de contenu
-    - [ ] Un menu différent pour visiteur, membre, gestionnaire et admin
-    - [ ] Une page d'accueil
-    - [ ] Une page « Page introuvable » (erreur 404) avec un lien vers l'accueil
-- [ ] Créer les outils réutilisés 
-    - [ ] Une fonction qui affiche un message de succès ou d'erreur une seule fois
-    - [ ] Une protection des formulaires (jeton CSRF) : un code secret caché, vérifié à la réception, qui bloque les envois venant d'un autre site
+- [x] Créer le point d'entrée de l'application
+    - [x] Créer public/index.php, le fichier qui reçoit toutes les demandes
+    - [x] Y charger Flight, démarrer la session, puis appeler Flight::start()
+    - [x] Vérifier qu'une adresse comme /livres fonctionne sans écrire index.php dedans
+- [x] Connecter l'application à la base SQLite
+    - [x] Créer la connexion avec Flight::register() et PDO (l'outil PHP d'accès aux bases)
+    - [x] Activer le contrôle des liens entre tables : PRAGMA foreign_keys = ON
+- [x] Créer l'apparence commune 
+    - [x] Un modèle de page avec en-tête, menu et zone de contenu
+    - [x] Un menu différent pour visiteur, membre, gestionnaire et admin
+    - [x] Une page d'accueil
+    - [x] Une page « Page introuvable » (erreur 404) avec un lien vers l'accueil
+- [x] Créer les outils réutilisés 
+    - [x] Une fonction qui affiche un message de succès ou d'erreur une seule fois
+    - [x] Une protection des formulaires (jeton CSRF) : un code secret caché, vérifié à la réception, qui bloque les envois venant d'un autre site
 
 **Code à écrire (A2)**
 
@@ -102,19 +102,19 @@ Flight::map('notFound', function (): void { /* statut 404 + vue erreurs/404 */ }
 ```
 
 A3. Inscription et connexion, branche feature/auth
-- [ ] Créer l'inscription
-    - [ ] Formulaire : nom, e-mail, mot de passe, confirmation
-    - [ ] Refuser un e-mail déjà utilisé ou un mot de passe de moins de 8 caractères
-    - [ ] Enregistrer le mot de passe chiffré de façon irréversible avec password_hash()
-    - [ ] Donner toujours le rôle membre à un nouvel inscrit
-- [ ] Créer la connexion et la déconnexion
-    - [ ] Vérifier le mot de passe avec password_verify()
-    - [ ] Changer l'identifiant de session avec session_regenerate_id(true)
-    - [ ] Mémoriser user_id et role dans la session
-    - [ ] En cas d'erreur, afficher seulement « Identifiants incorrects »
-    - [ ] Après 5 essais ratés, bloquer le compte 15 minutes
-    - [ ] Déconnecter en vidant la session
-- [ ] Créer un compte gestionnaire et un compte admin pour les tests et noter leurs accès dans le README
+- [x] Créer l'inscription
+    - [x] Formulaire : nom, e-mail, mot de passe, confirmation
+    - [x] Refuser un e-mail déjà utilisé ou un mot de passe de moins de 8 caractères
+    - [x] Enregistrer le mot de passe chiffré de façon irréversible avec password_hash()
+    - [x] Donner toujours le rôle membre à un nouvel inscrit
+- [x] Créer la connexion et la déconnexion
+    - [x] Vérifier le mot de passe avec password_verify()
+    - [x] Changer l'identifiant de session avec session_regenerate_id(true)
+    - [x] Mémoriser user_id et role dans la session
+    - [x] En cas d'erreur, afficher seulement « Identifiants incorrects »
+    - [x] Après 5 essais ratés, bloquer le compte 15 minutes
+    - [x] Déconnecter en vidant la session
+- [x] Créer un compte gestionnaire et un compte admin pour les tests et noter leurs accès dans le README
 
 **Code à écrire (A3)**
 
@@ -156,13 +156,13 @@ class AuthController {
 ```
 
 A4. Protéger les pages 
-- [ ] Créer trois contrôles (middlewares), exécutés avant d'afficher une page
-    - [ ] AuthMiddleware : un visiteur non connecté est renvoyé vers la connexion
-    - [ ] GestionnaireMiddleware : un membre reçoit « Accès refusé » (erreur 403), le gestionnaire et l'admin passent
-    - [ ] AdminMiddleware : un membre ou un gestionnaire reçoit « Accès refusé » (erreur 403)
-- [ ] Les mettre en service
-    - [ ] Regrouper les pages à protéger avec Flight::group()
-    - [ ] Ajouter dans routes.php un exemple commenté de page réservée à l'admin (par exemple /admin/utilisateurs, prévue au sprint 2), envoyer sur main
+- [x] Créer trois contrôles (middlewares), exécutés avant d'afficher une page
+    - [x] AuthMiddleware : un visiteur non connecté est renvoyé vers la connexion
+    - [x] GestionnaireMiddleware : un membre reçoit « Accès refusé » (erreur 403), le gestionnaire et l'admin passent
+    - [x] AdminMiddleware : un membre ou un gestionnaire reçoit « Accès refusé » (erreur 403)
+- [x] Les mettre en service
+    - [x] Regrouper les pages à protéger avec Flight::group()
+    - [x] Ajouter dans routes.php un exemple commenté de page réservée à l'admin (par exemple /admin/utilisateurs, prévue au sprint 2), envoyer sur main
 
 **Code à écrire (A4)**
 
@@ -190,16 +190,16 @@ Flight::route('GET /livres/ajouter', [LivreController::class, 'formulaireAjout']
 ```
 
 A5. Vérification d'e-mail et mot de passe oublié (mercredi et jeudi)
-- [ ] Créer le lien à usage unique
-    - [ ] Générer un code impossible à deviner (jeton) avec random_bytes()
-    - [ ] Enregistrer son type (vérification ou mot de passe) et son heure d'expiration
-    - [ ] Écrire le lien dans un fichier de suivi (log) au lieu d'envoyer un vrai e-mail
-- [ ] Vérifier l'adresse e-mail
-    - [ ] À l'ouverture du lien, contrôler le jeton puis marquer l'e-mail comme vérifié
-- [ ] Gérer le mot de passe oublié
-    - [ ] Page où l'on saisit son e-mail, avec la même réponse qu'il existe ou non
-    - [ ] Page pour choisir le nouveau mot de passe
-    - [ ] Rendre le lien inutilisable après usage
+- [x] Créer le lien à usage unique
+    - [x] Générer un code impossible à deviner (jeton) avec random_bytes()
+    - [x] Enregistrer son type (vérification ou mot de passe) et son heure d'expiration
+    - [x] Écrire le lien dans un fichier de suivi (log) au lieu d'envoyer un vrai e-mail
+- [x] Vérifier l'adresse e-mail
+    - [x] À l'ouverture du lien, contrôler le jeton puis marquer l'e-mail comme vérifié
+- [x] Gérer le mot de passe oublié
+    - [x] Page où l'on saisit son e-mail, avec la même réponse qu'il existe ou non
+    - [x] Page pour choisir le nouveau mot de passe
+    - [x] Rendre le lien inutilisable après usage
 
 **Code à écrire (A5)**
 
@@ -224,12 +224,12 @@ function ecrireLien(string $email, string $lien): void   // écrit dans emails.l
 ```
 
 A6. Page profil (jeudi)
-- [ ] Modifier ses informations
-    - [ ] Afficher puis modifier le nom et l'e-mail
-    - [ ] Redemander la vérification si l'e-mail change
-    - [ ] Ne proposer aucun moyen de changer son rôle
-- [ ] Changer son mot de passe
-    - [ ] Demander l'ancien, le nouveau et la confirmation
+- [x] Modifier ses informations
+    - [x] Afficher puis modifier le nom et l'e-mail
+    - [x] Redemander la vérification si l'e-mail change
+    - [x] Ne proposer aucun moyen de changer son rôle
+- [x] Changer son mot de passe
+    - [x] Demander l'ancien, le nouveau et la confirmation
 **Code à écrire (A6)**
 
 ```
