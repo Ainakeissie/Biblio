@@ -14,7 +14,7 @@
 | ETU 2 (numéro étudiant du membre 2) | ETU004133 |
 | Contexte choisi (gargote, papeterie, autre) | Bibliotheque |
 | Nom du projet | Biblio |
-| Adresse du dépôt Git | … |
+| Adresse du dépôt Git | https://github.com/Ainakeissie/Biblio.git |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
@@ -42,7 +42,7 @@
 | 4 | Formulaires complets | À faire | … |
 | 5 | Suppression logique et suppression définitive | À faire | … |
 | 6 | Tableau de bord | À faire | … |
-| 7 | Profil et paramètres | À faire | … |
+| 7 | Profil et paramètres | Terminé | 2026-12-06 |
 | 8 | Navigation et retours à l'utilisateur | À faire | … |
 | 9 | Design finalisé | À faire | … |
 | 10 | Jalon final et démonstration | À faire | … |
@@ -53,15 +53,15 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tables `Category` et `Product` ajoutées au schéma | [ ] | … | … |
-| Liste des produits avec leur catégorie | [ ] | … | … |
-| Détail d'un produit | [ ] | … | … |
-| Création et modification d'un produit (prix, stock, catégorie) | [ ] | … | … |
-| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [ ] | … | … |
+| Tables `Category` et `Product` ajoutées au schéma | [ ] | — | — |
+| Liste des produits avec leur catégorie | [x] | 2026-12-08 | ETU004061 |
+| Détail d'un produit | [x] | 2026-12-06 | ETU004061 |
+| Création et modification d'un produit (prix, stock, catégorie) | [ ] | — | — |
+| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [x] | 2026-12-07 | ETU004061 |
 
 **Choix de modélisation justifiés (clés étrangères, contraintes sur le prix et le stock) :**
 
-…
+Le livre utilise `categorie_id` . La migration reste a faire : `schema.sql` contient encore `categorie` et ne crée pas la table `categorie`. Le projet n'a pas de prix ni de stock.
 
 ---
 
@@ -69,14 +69,14 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tables `Order` et `OrderLine` ajoutées au schéma | [ ] | … | … |
-| Création d'une commande avec plusieurs lignes | [ ] | … | … |
-| Prix unitaire copié dans la ligne (`unit_price`) | [ ] | … | … |
-| Total de la commande recalculé à chaque modification des lignes | [ ] | … | … |
-| Statuts (draft, validated, delivered, cancelled) et changements de statut | [ ] | … | … |
-| Liste et détail d'une commande avec le client et les lignes | [ ] | … | … |
-| Un utilisateur ne modifie que ses propres commandes | [ ] | … | … |
-| Annulation d'une commande par le gestionnaire | [ ] | … | … |
+| Tables `Order` et `OrderLine` ajoutées au schéma | [ ] | — | — |
+| Création d'une commande avec plusieurs lignes | [x] | 2026-12-08 | ETU004133 |
+| Prix unitaire copié dans la ligne (`unit_price`) | [ ] | — | — |
+| Total de la commande recalculé à chaque modification des lignes | [ ] | — | — |
+| Statuts (draft, validated, delivered, cancelled) et changements de statut | [ ] | — | — |
+| Liste et détail d'une commande avec le client et les lignes | [ ] | — | — |
+| Un utilisateur ne modifie que ses propres commandes | [ ] | — | — |
+| Annulation d'une commande par le gestionnaire | [ ] | — | — |
 
 **Explication en 3 lignes : comment le total d'une commande est calculé et pourquoi le prix unitaire est copié :**
 
@@ -92,11 +92,11 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tri par colonne sur l'ensemble des données (côté serveur) | [ ] | … | … |
-| Recherche textuelle avec délai de déclenchement | [ ] | … | … |
-| Filtres (statut, date, catégorie) | [ ] | … | … |
-| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [ ] | … | … |
-| Message clair quand aucun résultat ne correspond | [ ] | … | … |
+| Tri par colonne sur l'ensemble des données (côté serveur) | [x] | 2026-12-06 | ETU004061 |
+| Recherche textuelle avec délai de déclenchement | [ ] | — | — |
+| Filtres (statut, date, catégorie) | [ ] | — | — |
+| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [x] | 2026-12-08 | ETU004061 |
+| Message clair quand aucun résultat ne correspond | [x] | 2026-12-05 | ETU004061 |
 
 **Explication en 3 lignes : chemin d'un filtre depuis la page jusqu'à la requête SQL :**
 
@@ -138,12 +138,12 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Commandes du jour | [ ] | … | … |
-| Chiffre d'affaires | [ ] | … | … |
-| Commandes en attente | [ ] | … | … |
-| Choix de la période | [ ] | … | … |
-| Graphique d'évolution adapté à la donnée | [ ] | … | … |
-| Totaux identiques à ceux des listes | [ ] | … | … |
+| Commandes du jour | [ ] | — | — |
+| Chiffre d'affaires | [ ] | — | — |
+| Commandes en attente | [ ] | — | — |
+| Choix de la période | [ ] | — | — |
+| Graphique d'évolution adapté à la donnée | [ ] | — | — |
+| Totaux identiques à ceux des listes | [ ] | — | — |
 
 **Type de graphique choisi et justification :** …
 
@@ -157,32 +157,32 @@
 
 ## Étape 7 : Profil et paramètres
 
-- [ ] Modification du nom et de l'e-mail
-- [ ] Changement de mot de passe avec saisie de l'ancien
-- [ ] Aucun champ « rôle » accepté dans une requête de profil
-- [ ] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
+- [x] Modification du nom et de l'e-mail
+- [x] Changement de mot de passe avec saisie de l'ancien
+- [x] Aucun champ « rôle » accepté dans une requête de profil
+- [x] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
 
-**Résultat du test :** …
+**Résultat du test :** Le rôle reste inchangé depuis le profil.
 
 ---
 
 ## Étape 8 : Navigation et retours à l'utilisateur
 
 - [ ] Fil d'Ariane sur les écrans de détail et de formulaire
-- [ ] Retour arrière et rafraîchissement sans perte de contexte
-- [ ] Message de succès et d'erreur après chaque action
-- [ ] Indicateur de chargement ou retour visuel après une action
+- [x] Retour arrière et rafraîchissement sans perte de contexte
+- [x] Message de succès et d'erreur après chaque action
+- [x] Indicateur de chargement ou retour visuel après une action
 - [ ] État « liste vide » avec consigne
 - [ ] Aucune trace technique affichée à l'utilisateur
-- [ ] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur
+- [x] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur
 
-**Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** …
+**Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** Liste et fiche d'un livre : contexte conservé dans l'URL.
 
 ---
 
 ## Étape 9 : Design finalisé
 
-- [ ] Charte d'une page (logo, couleur principale, couleur d'accent, ton des messages)
+- [x] Charte d'une page (logo, couleur principale, couleur d'accent, ton des messages)
 - [ ] Composants cohérents (trois niveaux de boutons au maximum, champs et tableaux homogènes)
 - [ ] Contraste du texte vérifié avec un outil (valeur mesurée : …)
 - [ ] Affichage correct sur téléphone
@@ -196,16 +196,16 @@
 
 ## Étape 10 : Jalon final et démonstration
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` à jour (installation, lancement, comptes de démonstration)
-- [ ] `schema.sql` et `seed.sql` à jour
+- [x] Dépôt Git propre, avec un historique de commits lisible
+- [x] `README` à jour (installation, lancement, comptes de démonstration)
+- [x] `schema.sql` et `seed.sql` à jour
 - [ ] Maquettes et charte ajoutées au dépôt
 - [ ] Note de recherche complète, sources incluses
 
 **Scénario de démonstration réalisé sans erreur :**
 
-- [ ] S'inscrire, puis se connecter
-- [ ] Créer un client avec une erreur volontaire dans le formulaire, puis la corriger
+- [x] S'inscrire, puis se connecter
+- [x] Créer un client avec une erreur volontaire dans le formulaire, puis la corriger
 - [ ] Créer une commande de deux lignes pour ce client
 - [ ] Filtrer et trier la liste des commandes, puis ouvrir le détail de l'une d'elles
 - [ ] Tenter une action interdite avec un compte utilisateur et obtenir un refus clair
@@ -213,7 +213,7 @@
 - [ ] Consulter le tableau de bord et vérifier la cohérence des totaux avec les listes
 - [ ] Changer son mot de passe en saisissant l'ancien
 
-**Adresse du dernier commit : …**
+**Adresse du dernier commit : **
 
 ---
 
@@ -223,11 +223,11 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| creation template front end | Antigravity | creer un template front end html pour les views  | … | design |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
-…
+la page qui n est pas reponsive . On le test en lancant le projet 
 
 **Une notion comprise grâce à l'IA et expliquée ici avec les mots du binôme :**
 
@@ -249,17 +249,17 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 (ETU 1) | … |
-| Membre 2 (ETU 2) | … |
+| Membre 1 (ETU 1) | Gestion des livres et catégories |
+| Membre 2 (ETU 2) | Socle Flight/SQLite, authentification, profil, emprunt et administration des compte |
 
 ---
 
 ## Bilan du binôme
 
-**Points réussis :** …
+**Points réussis :** catalogue filtrable, roles, profil, categories et parcours d'emprunt realises.
 
-**Difficultés principales du projet :** …
+**Difficultés principales du projet :** Integrer le schema SQLite entre branches 
 
-**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …
+**Notions apprises sur les fondamentaux du web (routes, donnees envoyées, accès à la base) :** Les route appellent les contrôleur ; GET/POST transmettent les données ; les servies appelle les fonction dans les modeles; PDO exécute les requêtes préparées ; sessions et middleware gèrent les accès.
 
-**Points à reprendre avec l'enseignant :** …
+**Points à reprendre avec l'enseignant :** Valider l'absence de table client distincte de `utilisateur` et l adaptation des notions de commande/prix aux livres et emprunt
