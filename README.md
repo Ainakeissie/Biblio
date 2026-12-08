@@ -1,5 +1,38 @@
-# A faire avant de commencer le projet
-- composer install : pour installer les dépendances du projet (Flight, Twig, etc.)
-- sqlite3 database/database.db < database/schema.sql : pour créer la base de données et les tables
-- sqlite3 database/database.db < database/seed.sql : pour charger les livres d'essai
-- php -S localhost:8000 : pour lancer le serveur web intégré de PHP
+# Biblio
+
+Application de gestion d'une bibliothèque avec PHP, FlightPHP et SQLite.
+
+## Prérequis
+
+- PHP avec l'extension PDO SQLite activée
+- Composer
+- La commande `sqlite3`
+
+## Installation et lancement
+
+Exécuter ces commandes depuis la racine du projet :
+
+```bash
+composer install
+sqlite3 database/database.db < database/schema.sql
+php -S localhost:8000 -t public
+```
+
+La commande `schema.sql` crée la base `database/database.db` et ses tables. C'est le schéma initial du projet ; il n'y a pas de gestionnaire de migrations dédié.
+
+Ouvrir ensuite [http://localhost:8000](http://localhost:8000).
+
+## Données de démonstration (facultatif)
+
+Pour charger les livres d'exemple, arrêter le serveur si nécessaire puis exécuter depuis la racine du projet :
+
+```bash
+sqlite3 database/database.db < database/seed.sql
+```
+
+Cette commande est à exécuter une seule fois sur une base vide. Pour recréer la base et rejouer le schéma depuis zéro :
+
+```bash
+rm database/database.db
+sqlite3 database/database.db < database/schema.sql
+```
