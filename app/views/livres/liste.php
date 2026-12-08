@@ -64,6 +64,7 @@
                     <th><a href="<?= htmlspecialchars(lienTri('auteur', $tri, $sens, $filtres, $page)) ?>">Auteur</a></th>
                     <th><a href="<?= htmlspecialchars(lienTri('categorie_nom', $tri, $sens, $filtres, $page)) ?>">Categorie</a></th>
                     <th><a href="<?= htmlspecialchars(lienTri('annee', $tri, $sens, $filtres, $page)) ?>">Annee</a></th>
+                    <th>Disponibilité</th>
                 </tr>
             </thead>
             <tbody>
@@ -73,6 +74,7 @@
                         <td><?= htmlspecialchars($livre->auteur) ?></td>
                         <td><?= htmlspecialchars($livre->categorie_nom ?? '') ?></td>
                         <td><?= htmlspecialchars((string) ($livre->annee ?? '')) ?></td>
+                        <td><?= !empty($livre->emprunte) ? 'Emprunté' : 'Disponible' ?></td>
                     </tr>
                 <?php } ?>
             </tbody>

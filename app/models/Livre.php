@@ -11,6 +11,7 @@ class Livre
     public ?int $annee;
     public ?string $description;
     public ?string $archive_le;
+    public int $emprunte = 0;           // 1 si un emprunt non rendu existe (calculé, jamais enregistré)
 
     public static function lister(PDO $db, array $filtres, string $tri = 'titre', string $sens = 'asc', int $page = 1, int $parPage = 10): array
     {
@@ -37,7 +38,8 @@ class Livre
         $page = max(1, $page);
         $parPage = max(1, $parPage);
         $offset = ($page - 1) * $parPage;
-        $sql = "SELECT l.*, c.nom AS categorie_nom
+        $sql = "SELECT l.*, c.nom AS categorie_nom,
+                       EXISTS (SELECT 1 FROM emprunt e WHERE e.livre_id = l.id AND e.date_retour IS NULL) AS emprunte
                 FROM livre l
                 LEFT JOIN categorie c ON c.id = l.categorie_id
                 $where
@@ -75,10 +77,11 @@ class Livre
 
     public static function trouver(PDO $db, int $id, bool $avecArchives = false)
     {
-        $sql = 'SELECT l.*, c.nom AS categorie_nom
+        $sql = "SELECT l.*, c.nom AS categorie_nom,
+                       EXISTS (SELECT 1 FROM emprunt e WHERE e.livre_id = l.id AND e.date_retour IS NULL) AS emprunte
                 FROM livre l
                 LEFT JOIN categorie c ON c.id = l.categorie_id
-                WHERE l.id = :id';
+                WHERE l.id = :id";
         if (!$avecArchives) {
             $sql .= ' AND l.archive_le IS NULL';
         }

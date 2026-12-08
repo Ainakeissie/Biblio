@@ -16,6 +16,7 @@
     <p><strong>ISBN :</strong> <?= htmlspecialchars($livre->isbn ?? '') ?></p>
     <p><strong>Annee :</strong> <?= htmlspecialchars((string) ($livre->annee ?? '')) ?></p>
     <p><strong>Description :</strong> <?= htmlspecialchars($livre->description ?? '') ?></p>
+    <p><strong>Disponibilité :</strong> <?= !empty($livre->emprunte) ? 'Emprunté' : 'Disponible' ?></p>
 
     <p><a href="<?= htmlspecialchars($retour ?? '/livres') ?>">Retour a la liste</a></p>
 
