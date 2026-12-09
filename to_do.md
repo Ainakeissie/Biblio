@@ -715,12 +715,12 @@ if (Emprunt::livreEstEmprunte(Flight::db(), (int) $id)) {
 ```
 
 K3. Listes d'emprunts, branche `feature/listes-emprunts`
-- [ ] Vue `emprunts/liste.php` (gestionnaire/admin) : tableau de tous les emprunts (n°, membre, date, retour prévu, statut texte)
-    - [ ] Filtres : membre, statut (en_cours / en_retard / termine)
-    - [ ] Lien vers la fiche de chaque emprunt
+- [x] Vue `emprunts/liste.php` (gestionnaire/admin) : tableau de tous les emprunts (n°, membre, date, retour prévu, statut texte)
+    - [x] Filtres : membre, statut (en_cours / en_retard / termine)
+    - [x] Lien vers la fiche de chaque emprunt
 - [ ] Vue « Mes emprunts » (membre connecté) : ses propres emprunts avec statut et lien fiche
 - [ ] Contrôleur/routes
-    - [ ] `GET /emprunts` (GestionnaireMiddleware)
+    - [x] `GET /emprunts` (GestionnaireMiddleware)
     - [ ] `GET /mes-emprunts` (AuthMiddleware)
 - [ ] Tester : gestionnaire voit tout ; membre ne voit que les siens ; filtres fonctionnent
 

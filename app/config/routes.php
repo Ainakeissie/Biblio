@@ -28,6 +28,10 @@ Flight::group('', function () {
     Flight::route('POST /categories', [CategorieController::class, 'ajouter']);
 }, [new GestionnaireMiddleware()]);
 
+Flight::group('', function () {
+    Flight::route('GET /emprunts', [EmpruntController::class, 'liste']);
+}, [new GestionnaireMiddleware()]);
+
 // Flight::route('GET /livres/ajouter', [LivreController::class, 'formulaireAjout'])->addMiddleware(GestionnaireMiddleware::class);
 // Flight::route('GET /admin/utilisateurs', [AdminController::class, 'liste'])->addMiddleware(AdminMiddleware::class);
 

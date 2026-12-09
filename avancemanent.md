@@ -36,16 +36,16 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Produits et catégories | À faire | … |
-| 2 | Commandes et lignes de commande | À faire | … |
-| 3 | Tri, recherche et filtres | À faire | … |
-| 4 | Formulaires complets | À faire | … |
-| 5 | Suppression logique et suppression définitive | À faire | … |
-| 6 | Tableau de bord | À faire | … |
+| 1 | Produits et catégories | En cours | — |
+| 2 | Commandes et lignes de commande | En cours | — |
+| 3 | Tri, recherche et filtres | En cours | — |
+| 4 | Formulaires complets | À faire | — |
+| 5 | Suppression logique et suppression définitive | En cours | — |
+| 6 | Tableau de bord | À faire | — |
 | 7 | Profil et paramètres | Terminé | 2026-12-06 |
-| 8 | Navigation et retours à l'utilisateur | À faire | … |
-| 9 | Design finalisé | À faire | … |
-| 10 | Jalon final et démonstration | À faire | … |
+| 8 | Navigation et retours à l'utilisateur | En cours | — |
+| 9 | Design finalisé | En cours | — |
+| 10 | Jalon final et démonstration | En cours | — |
 
 ---
 
