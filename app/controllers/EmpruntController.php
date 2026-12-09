@@ -17,4 +17,10 @@ class EmpruntController
             'filtres' => $filtres,
         ]);
     }
+
+    public static function mesEmprunts()
+    {
+        $emprunts = Emprunt::lister(Flight::db(), ['membre_id' => idConnecte()]);
+        Flight::render('emprunts/mes_emprunts', ['emprunts' => $emprunts]);
+    }
 }

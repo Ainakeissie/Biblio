@@ -718,11 +718,11 @@ K3. Listes d'emprunts, branche `feature/listes-emprunts`
 - [x] Vue `emprunts/liste.php` (gestionnaire/admin) : tableau de tous les emprunts (n°, membre, date, retour prévu, statut texte)
     - [x] Filtres : membre, statut (en_cours / en_retard / termine)
     - [x] Lien vers la fiche de chaque emprunt
-- [ ] Vue « Mes emprunts » (membre connecté) : ses propres emprunts avec statut et lien fiche
-- [ ] Contrôleur/routes
+- [x] Vue « Mes emprunts » (membre connecté) : ses propres emprunts avec statut et lien fiche
+- [x] Contrôleur/routes
     - [x] `GET /emprunts` (GestionnaireMiddleware)
-    - [ ] `GET /mes-emprunts` (AuthMiddleware)
-- [ ] Tester : gestionnaire voit tout ; membre ne voit que les siens ; filtres fonctionnent
+    - [x] `GET /mes-emprunts` (AuthMiddleware)
+- [x] Tester : gestionnaire voit tout ; membre ne voit que les siens ; filtres fonctionnent
 
 **Code à écrire (K3)**
 ```
