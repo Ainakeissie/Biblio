@@ -34,7 +34,7 @@ class AuthController
         if ($motDePasse !== $confirmation) {
             $erreurs['confirmation'] = 'Les mots de passe ne correspondent pas';
         }
-        if (empty($erreurs['email']) && Utilisateur::trouverParEmail(Flight::db(), $email)) {
+        if (empty($erreurs['email']) && UtilisateurService::trouverParEmail($email)) {
             $erreurs['email'] = 'Cet email est deja utilise';
         }
 
@@ -47,8 +47,8 @@ class AuthController
             return;
         }
 
-        $id = Utilisateur::creer(Flight::db(), $nom, $email, $motDePasse);
-        $jeton = Utilisateur::creerJeton(Flight::db(), $id, 'verification', 60);
+        $id = UtilisateurService::creer($nom, $email, $motDePasse);
+        $jeton = UtilisateurService::creerJeton($id, 'verification', 60);
         $lien = '/verification/' . $jeton;
         ecrireLien($email, $lien);
         flash('succes', 'Inscription reussie. Verifiez votre email.');
@@ -66,7 +66,7 @@ class AuthController
         $email = trim($_POST['email'] ?? '');
         $motDePasse = $_POST['mot_de_passe'] ?? '';
 
-        $user = Utilisateur::trouverParEmail(Flight::db(), $email);
+        $user = UtilisateurService::trouverParEmail($email);
         if ($user && $user->estBloque()) {
             self::afficherAutonome('auth/connexion', ['titre' => 'Connexion', 'erreur' => 'Compte bloque. Reessayez plus tard.']);
             return;
@@ -74,13 +74,13 @@ class AuthController
 
         if (!$user || !password_verify($motDePasse, $user->mot_de_passe)) {
             if ($user) {
-                Utilisateur::enregistrerEchec(Flight::db(), $user->id);
+                UtilisateurService::enregistrerEchec($user->id);
             }
             self::afficherAutonome('auth/connexion', ['titre' => 'Connexion', 'erreur' => 'Identifiants incorrects']);
             return;
         }
 
-        Utilisateur::reinitialiserEchecs(Flight::db(), $user->id);
+        UtilisateurService::reinitialiserEchecs($user->id);
         session_regenerate_id(true);
         $_SESSION['user_id'] = $user->id;
         $_SESSION['role'] = $user->role;
@@ -101,13 +101,13 @@ class AuthController
 
     public static function verifierEmail($jeton)
     {
-        $user = Utilisateur::trouverParJeton(Flight::db(), $jeton, 'verification');
+        $user = UtilisateurService::trouverParJeton($jeton, 'verification');
         if (!$user) {
             flash('erreur', 'Lien invalide ou expire');
             Flight::redirect('/connexion');
             return;
         }
-        Utilisateur::marquerEmailVerifie(Flight::db(), $user->id);
+        UtilisateurService::marquerEmailVerifie($user->id);
         flash('succes', 'Email verifie');
         Flight::redirect('/connexion');
     }
@@ -121,9 +121,9 @@ class AuthController
     {
         csrfVerifier($_POST['csrf'] ?? '');
         $email = trim($_POST['email'] ?? '');
-        $user = Utilisateur::trouverParEmail(Flight::db(), $email);
+        $user = UtilisateurService::trouverParEmail($email);
         if ($user) {
-            $jeton = Utilisateur::creerJeton(Flight::db(), $user->id, 'reinitialisation', 30);
+            $jeton = UtilisateurService::creerJeton($user->id, 'reinitialisation', 30);
             $lien = '/reinitialisation/' . $jeton;
             ecrireLien($email, $lien);
         }
@@ -132,7 +132,7 @@ class AuthController
 
     public static function formulaireNouveau($jeton)
     {
-        $user = Utilisateur::trouverParJeton(Flight::db(), $jeton, 'reinitialisation');
+        $user = UtilisateurService::trouverParJeton($jeton, 'reinitialisation');
         if (!$user) {
             flash('erreur', 'Lien invalide ou expire');
             Flight::redirect('/connexion');
@@ -144,7 +144,7 @@ class AuthController
     public static function reinitialiser($jeton)
     {
         csrfVerifier($_POST['csrf'] ?? '');
-        $user = Utilisateur::trouverParJeton(Flight::db(), $jeton, 'reinitialisation');
+        $user = UtilisateurService::trouverParJeton($jeton, 'reinitialisation');
         if (!$user) {
             flash('erreur', 'Lien invalide ou expire');
             Flight::redirect('/connexion');
@@ -163,7 +163,7 @@ class AuthController
             afficher('auth/nouveau_mot_de_passe', ['titre' => 'Nouveau mot de passe', 'jeton' => $jeton, 'erreurs' => $erreurs]);
             return;
         }
-        Utilisateur::changerMotDePasse(Flight::db(), $user->id, $motDePasse);
+        UtilisateurService::changerMotDePasse($user->id, $motDePasse);
         flash('succes', 'Mot de passe modifie');
         Flight::redirect('/connexion');
     }

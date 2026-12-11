@@ -37,7 +37,7 @@ class LivreController
         }
         $historique = [];
         if (estGestionnaire()) {
-            $historique = Emprunt::historiqueLivre(Flight::db(), (int) $livre->id);
+            $historique = EmpruntService::historiqueLivre((int) $livre->id);
         }
         Flight::render('livres/detail', ['livre' => $livre, 'retour' => $retour, 'historique' => $historique]);
     }
@@ -203,7 +203,7 @@ class LivreController
             Flight::notFound();
             return;
         }
-        if (Emprunt::livreEstEmprunte(Flight::db(), (int) $livre->id)) {
+        if (EmpruntService::livreEstEmprunte((int) $livre->id)) {
             flash('erreur', 'Ce livre est actuellement emprunté et ne peut pas être archivé.');
             Flight::redirect('/livres/' . (int) $livre->id);
             return;

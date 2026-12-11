@@ -19,6 +19,16 @@ class LivreService
         ];
     }
 
+    public static function lister($filtres, $tri = 'titre', $sens = 'asc', $page = 1, $parPage = 10)
+    {
+        return Livre::lister(Flight::db(), $filtres, $tri, $sens, (int) $page, (int) $parPage);
+    }
+
+    public static function compter($filtres)
+    {
+        return Livre::compter(Flight::db(), $filtres);
+    }
+
     public static function trouver($id)
     {
         return Livre::trouver(Flight::db(), (int) $id);

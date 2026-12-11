@@ -6,7 +6,7 @@ class CategorieController
     {
         afficher('categories/liste', [
             'titre' => 'Categories',
-            'categories' => Categorie::lister(Flight::db()),
+            'categories' => CategorieService::lister(),
             'nom' => '',
             'erreur' => '',
         ]);
@@ -20,21 +20,21 @@ class CategorieController
 
         if ($nom === '') {
             $erreur = 'Le nom est obligatoire';
-        } elseif (Categorie::nomExiste(Flight::db(), $nom)) {
+        } elseif (CategorieService::nomExiste($nom)) {
             $erreur = 'Cette categorie existe deja';
         }
 
         if ($erreur !== '') {
             afficher('categories/liste', [
                 'titre' => 'Categories',
-                'categories' => Categorie::lister(Flight::db()),
+                'categories' => CategorieService::lister(),
                 'nom' => $nom,
                 'erreur' => $erreur,
             ]);
             return;
         }
 
-        Categorie::creer(Flight::db(), $nom);
+        CategorieService::creer($nom);
         flash('succes', 'Categorie ajoutee');
         Flight::redirect('/categories');
     }

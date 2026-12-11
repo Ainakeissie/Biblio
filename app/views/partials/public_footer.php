@@ -1,5 +1,5 @@
 <?php
-$nbLivresBadge = isset($nbLivres) ? (int) $nbLivres : Livre::compter(Flight::db(), []);
+$nbLivresBadge = isset($nbLivres) ? (int) $nbLivres : LivreService::compter([]);
 $estConnecte = idConnecte() !== null;
 ?>
     <footer class="site-footer">

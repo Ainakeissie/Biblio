@@ -4,9 +4,8 @@ class AdminController
 {
     public static function liste(): void
     {
-        $db = Flight::db();
         $recherche = trim((string) ($_GET['recherche'] ?? ''));
-        $utilisateurs = Utilisateur::lister($db, $recherche);
+        $utilisateurs = UtilisateurService::lister($recherche);
 
         Flight::render('admin/utilisateurs', [
             'utilisateurs' => $utilisateurs,
@@ -17,7 +16,6 @@ class AdminController
     public static function changerRole(string $id): void
     {
         csrfVerifier($_POST['csrf'] ?? null);
-        $db = Flight::db();
 
         $role = trim((string) ($_POST['role'] ?? ''));
         $rolesAutorises = ['membre', 'gestionnaire', 'admin'];
@@ -33,19 +31,19 @@ class AdminController
             return;
         }
 
-        $utilisateur = Utilisateur::trouver($db, (int) $id);
+        $utilisateur = UtilisateurService::trouver((int) $id);
         if ($utilisateur === null) {
             Flight::notFound();
             return;
         }
 
-        if ($utilisateur->role === 'admin' && $role !== 'admin' && Utilisateur::compterAdmins($db) <= 1) {
+        if ($utilisateur->role === 'admin' && $role !== 'admin' && UtilisateurService::compterAdmins() <= 1) {
             flash('erreur', 'Impossible de retirer le rôle du dernier administrateur.');
             Flight::redirect('/admin/utilisateurs');
             return;
         }
 
-        Utilisateur::changerRole($db, (int) $id, $role);
+        UtilisateurService::changerRole((int) $id, $role);
         flash('succes', 'Rôle modifié. Le changement sera effectif à la prochaine connexion de la personne.');
         Flight::redirect('/admin/utilisateurs');
     }

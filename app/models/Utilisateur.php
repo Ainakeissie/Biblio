@@ -178,4 +178,16 @@ class Utilisateur
         $stmt->execute();
         return (int) $stmt->fetchColumn();
     }
+
+    public static function compter(PDO $db): int
+    {
+        $stmt = $db->query('SELECT COUNT(*) FROM utilisateur');
+        return (int) $stmt->fetchColumn();
+    }
+
+    public static function effacerVerification(PDO $db, int $id): void
+    {
+        $stmt = $db->prepare('UPDATE utilisateur SET email_verifie_le = NULL WHERE id = :id');
+        $stmt->execute([':id' => $id]);
+    }
 }
