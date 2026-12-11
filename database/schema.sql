@@ -53,7 +53,8 @@ CREATE TABLE vente (
     id             INTEGER PRIMARY KEY AUTOINCREMENT,
     utilisateur_id INTEGER NOT NULL REFERENCES utilisateur(id),
     enregistre_par INTEGER NOT NULL REFERENCES utilisateur(id),
-    date_vente     TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
+    date_vente     TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),
+    statut         TEXT NOT NULL DEFAULT 'confirmee' CHECK (statut IN ('en_attente', 'confirmee', 'annulee'))
 );
 
 CREATE TABLE ligne_vente (
@@ -67,3 +68,14 @@ CREATE TABLE ligne_vente (
 
 CREATE INDEX idx_vente_membre ON vente (utilisateur_id);
 CREATE INDEX idx_vente_date ON vente (date_vente);
+
+CREATE TABLE historique_statut_vente (
+    id              INTEGER PRIMARY KEY AUTOINCREMENT,
+    vente_id        INTEGER NOT NULL REFERENCES vente(id) ON DELETE CASCADE,
+    ancien_statut   TEXT,
+    nouveau_statut  TEXT NOT NULL,
+    utilisateur_id  INTEGER NOT NULL REFERENCES utilisateur(id),
+    date_changement TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
+);
+
+CREATE INDEX idx_historique_vente ON historique_statut_vente (vente_id, date_changement);

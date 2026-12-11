@@ -54,6 +54,7 @@ Flight::route('POST /emprunts/@id:[0-9]+/lignes/@ligneId:[0-9]+/retour', [Emprun
 Flight::route('GET /ventes/nouvelle', [VenteController::class, 'formulaireNouvelle'])->addMiddleware(GestionnaireMiddleware::class);
 Flight::route('POST /ventes', [VenteController::class, 'enregistrer'])->addMiddleware(GestionnaireMiddleware::class);
 Flight::route('GET /ventes/@id:[0-9]+', [VenteController::class, 'detail'])->addMiddleware(AuthMiddleware::class);
+Flight::route('POST /ventes/@id:[0-9]+/statut', [VenteController::class, 'changerStatut'])->addMiddleware(GestionnaireMiddleware::class);
 
 Flight::map('notFound', function () {
     http_response_code(404);

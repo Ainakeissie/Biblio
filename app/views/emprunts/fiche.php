@@ -1,93 +1,123 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <title>Fiche emprunt</title>
-</head>
-<body>
-    <?php
-    $emprunt = $emprunt ?? null;
-    $lignes = $lignes ?? [];
-    $role = $_SESSION['role'] ?? '';
-    $estGestionnaire = ($role === 'gestionnaire' || $role === 'admin');
-    $lienRetourListe = $estGestionnaire ? '/emprunts' : '/mes-emprunts';
-    ?>
+<?php
+$emprunt = $emprunt ?? null;
+$lignes = $lignes ?? [];
+$role = $_SESSION['role'] ?? '';
+$estGestionnaire = ($role === 'gestionnaire' || $role === 'admin');
+$lienRetourListe = $estGestionnaire ? '/emprunts' : '/mes-emprunts';
+$pageCourante = 'emprunts';
+$titre = ($emprunt !== null ? 'Emprunt n° ' . $emprunt->id : 'Fiche emprunt') . ' — Biblio';
+include __DIR__ . '/../partials/public_header.php';
+?>
 
-    <?php if (!empty($_SESSION['flash'])) { ?>
-        <p><?= e($_SESSION['flash']['message'] ?? '') ?></p>
-        <?php unset($_SESSION['flash']); ?>
-    <?php } ?>
+    <main class="page-section">
+        <div class="container">
+            <a href="<?= e($lienRetourListe) ?>" class="back-link">← Retour à la liste</a>
 
-    <?php if ($emprunt === null) { ?>
-        <p>Emprunt introuvable.</p>
-    <?php } else { ?>
-        <?php
-        $nbLignes = count($lignes);
-        $nbNonRendus = 0;
-        foreach ($lignes as $l) {
-            if (empty($l['date_retour'])) {
-                $nbNonRendus++;
-            }
-        }
-        ?>
-        <h1>Emprunt n° <?= e((string) $emprunt->id) ?></h1>
-        <p><?= e((string) $nbLignes) ?> livre(s), dont <?= e((string) $nbNonRendus) ?> non rendu(s)</p>
-
-        <p>
-            Membre :
-            <?php if ($estGestionnaire) { ?>
-                <a href="/membres/<?= e((string) $emprunt->utilisateur_id) ?>"><?= e($emprunt->nom_membre ?? '') ?></a>
+            <?php if ($emprunt === null) { ?>
+                <div class="biblio-card">
+                    <h1 class="page-title">Emprunt introuvable</h1>
+                    <p class="page-subtitle">Ce dossier d'emprunt n'existe pas ou n'est plus accessible.</p>
+                </div>
             <?php } else { ?>
-                <?= e($emprunt->nom_membre ?? '') ?>
-            <?php } ?>
-        </p>
-        <p>Date d'emprunt : <?= e(formatDate($emprunt->date_emprunt ?? null)) ?></p>
-        <p>Date de retour prévue : <?= e(formatDate($emprunt->date_retour_prevue ?? null)) ?></p>
-        <p>Statut : <?= e(libelleStatut($emprunt->statut ?? '')) ?></p>
+                <?php
+                $statutRaw = (string) ($emprunt->statut ?? '');
+                $statutClasse = $statutRaw === 'termine' ? 'is-success' : ($statutRaw === 'en_retard' ? 'is-danger' : 'is-accent');
+                $nbLignes = count($lignes);
+                $nbNonRendus = 0;
+                foreach ($lignes as $l) {
+                    if (empty($l['date_retour'])) {
+                        $nbNonRendus++;
+                    }
+                }
+                ?>
+                <div class="page-header">
+                    <div>
+                        <div class="page-eyebrow">Dossier d'emprunt</div>
+                        <h1 class="page-title">Emprunt n° <?= e((string) $emprunt->id) ?></h1>
+                        <p class="page-subtitle"><?= e((string) $nbLignes) ?> livre(s), dont <?= e((string) $nbNonRendus) ?> non rendu(s)</p>
+                    </div>
+                    <div class="page-actions">
+                        <span class="biblio-pill <?= $statutClasse ?>"><?= e(libelleStatut($statutRaw)) ?></span>
+                    </div>
+                </div>
 
-        <h2>Livres</h2>
-        <table border="1" cellpadding="5" cellspacing="0">
-            <thead>
-                <tr>
-                    <th>Titre</th>
-                    <th>Auteur</th>
-                    <th>Retour</th>
-                </tr>
-            </thead>
-            <tbody>
-                <?php if (empty($lignes)) { ?>
-                    <tr>
-                        <td colspan="3">Aucune ligne.</td>
-                    </tr>
-                <?php } else { ?>
-                    <?php foreach ($lignes as $ligne) { ?>
-                        <tr>
-                            <td>
-                                <a href="/livres/<?= e((string) ($ligne['livre_id'] ?? '')) ?>">
-                                    <?= e((string) ($ligne['titre'] ?? '')) ?>
+                <div class="meta-cards-grid">
+                    <div class="meta-card">
+                        <div class="meta-card-label">Membre</div>
+                        <div class="meta-card-value">
+                            <?php if ($estGestionnaire) { ?>
+                                <a href="/membres/<?= e((string) $emprunt->utilisateur_id) ?>" class="biblio-table-link">
+                                    <?= e($emprunt->nom_membre ?? '') ?>
                                 </a>
-                            </td>
-                            <td><?= e((string) ($ligne['auteur'] ?? '')) ?></td>
-                            <td>
-                                <?php if (!empty($ligne['date_retour'])) { ?>
-                                    Rendu le <?= e(formatDate($ligne['date_retour'])) ?>
+                            <?php } else { ?>
+                                <?= e($emprunt->nom_membre ?? '') ?>
+                            <?php } ?>
+                        </div>
+                    </div>
+                    <div class="meta-card">
+                        <div class="meta-card-label">Date d'emprunt</div>
+                        <div class="meta-card-value"><?= e(formatDate($emprunt->date_emprunt ?? null)) ?></div>
+                    </div>
+                    <div class="meta-card">
+                        <div class="meta-card-label">Date de retour prévue</div>
+                        <div class="meta-card-value"><?= e(formatDate($emprunt->date_retour_prevue ?? null)) ?></div>
+                    </div>
+                    <div class="meta-card">
+                        <div class="meta-card-label">Statut</div>
+                        <div class="meta-card-value"><?= e(libelleStatut($statutRaw)) ?></div>
+                    </div>
+                </div>
+
+                <div class="biblio-table-card">
+                    <div class="biblio-table-wrap">
+                        <table class="biblio-table">
+                            <thead>
+                                <tr>
+                                    <th>Titre</th>
+                                    <th>Auteur</th>
+                                    <th>Retour</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php if (empty($lignes)) { ?>
+                                    <tr>
+                                        <td colspan="3">Aucune ligne enregistrée dans cet emprunt.</td>
+                                    </tr>
                                 <?php } else { ?>
-                                    Non rendu
-                                    <?php if ($estGestionnaire) { ?>
-                                        <form method="post" action="/emprunts/<?= e((string) $emprunt->id) ?>/lignes/<?= e((string) ($ligne['id'] ?? '')) ?>/retour" style="display:inline;" onsubmit="if(!confirm('Marquer ce livre comme rendu ?')) return false; var b=this.querySelector('button[type=\'submit\']'); if(b){b.disabled=true;b.textContent='Enregistrement en cours…';}">
-                                            <input type="hidden" name="csrf" value="<?= e(csrfJeton()) ?>">
-                                            <button type="submit">Marquer comme rendu</button>
-                                        </form>
+                                    <?php foreach ($lignes as $ligne) { ?>
+                                        <tr>
+                                            <td>
+                                                <a href="/livres/<?= e((string) ($ligne['livre_id'] ?? '')) ?>" class="biblio-table-link">
+                                                    <?= e((string) ($ligne['titre'] ?? '')) ?>
+                                                </a>
+                                            </td>
+                                            <td><?= e((string) ($ligne['auteur'] ?? '')) ?></td>
+                                            <td>
+                                                <?php if (!empty($ligne['date_retour'])) { ?>
+                                                    <span class="biblio-pill is-success">
+                                                        Rendu le <?= e(formatDate($ligne['date_retour'])) ?>
+                                                    </span>
+                                                <?php } else { ?>
+                                                    <div class="biblio-inline-form">
+                                                        <span class="biblio-pill is-warning">Non rendu</span>
+                                                        <?php if ($estGestionnaire) { ?>
+                                                            <form method="post" action="/emprunts/<?= e((string) $emprunt->id) ?>/lignes/<?= e((string) ($ligne['id'] ?? '')) ?>/retour" onsubmit="if(!confirm('Marquer ce livre comme rendu ?')) return false; var b=this.querySelector('button[type=\'submit\']'); if(b){b.disabled=true;b.textContent='Enregistrement en cours…';}">
+                                                                <input type="hidden" name="csrf" value="<?= e(csrfJeton()) ?>">
+                                                                <button type="submit" class="biblio-btn-secondary biblio-btn-sm">Marquer comme rendu</button>
+                                                            </form>
+                                                        <?php } ?>
+                                                    </div>
+                                                <?php } ?>
+                                            </td>
+                                        </tr>
                                     <?php } ?>
                                 <?php } ?>
-                            </td>
-                        </tr>
-                    <?php } ?>
-                <?php } ?>
-            </tbody>
-        </table>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            <?php } ?>
+        </div>
+    </main>
 
-        <p><a href="<?= e($lienRetourListe) ?>">Retour à la liste</a></p>
-    <?php } ?>
-</body>
-</html>
+<?php include __DIR__ . '/../partials/public_footer.php'; ?>
