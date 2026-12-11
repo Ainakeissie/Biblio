@@ -5,7 +5,7 @@ CREATE TABLE utilisateur (
     nom              TEXT NOT NULL,
     email            TEXT NOT NULL UNIQUE,
     mot_de_passe     TEXT NOT NULL,
-    role             TEXT NOT NULL DEFAULT 'membre' CHECK (role IN ('admin', 'membre')),
+    role TEXT NOT NULL DEFAULT 'membre' CHECK (role IN ('membre', 'gestionnaire', 'admin')),
     email_verifie_le TEXT,
     jeton            TEXT,
     jeton_type       TEXT CHECK (jeton_type IN ('verification', 'reinitialisation')),

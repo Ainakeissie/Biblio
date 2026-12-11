@@ -58,7 +58,7 @@
             <p><a href="/emprunts/nouveau?livre=<?= htmlspecialchars((string) $livre->id) ?>">Emprunter ce livre</a></p>
         <?php } ?>
         <p><a href="/livres/<?= htmlspecialchars((string) $livre->id) ?>/modifier">Modifier</a></p>
-        <form method="post" action="/livres/<?= htmlspecialchars((string) $livre->id) ?>/archiver" onsubmit="return confirm('Archiver ce livre ?')">
+        <form method="post" action="/livres/<?= htmlspecialchars((string) $livre->id) ?>/archiver" onsubmit="if(!confirm('Archiver ce livre ?')) return false; var b=this.querySelector('button[type=\'submit\']'); if(b){b.disabled=true;b.textContent='Enregistrement en cours…';}">
             <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf'] ?? '') ?>">
             <button type="submit">Archiver</button>
         </form>

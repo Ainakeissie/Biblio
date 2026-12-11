@@ -4,7 +4,7 @@
     <p><?= e($message) ?></p>
 <?php } ?>
 
-<form method="post" action="/mot-de-passe-oublie">
+<form method="post" action="/mot-de-passe-oublie" onsubmit="var b=this.querySelector('button[type=\'submit\']'); if(b){b.disabled=true;b.textContent='Enregistrement en cours…';}">
     <input type="hidden" name="csrf" value="<?= e(csrfJeton()) ?>">
     <div>
         <label>Email</label><br>

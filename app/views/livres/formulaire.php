@@ -11,7 +11,7 @@
     <?php } ?>
     <h1><?= htmlspecialchars($titrePage) ?></h1>
 
-    <form method="post" action="<?= htmlspecialchars($action) ?>">
+    <form method="post" action="<?= htmlspecialchars($action) ?>" onsubmit="var b=this.querySelector('button[type=\'submit\']'); if(b){b.disabled=true;b.textContent='Enregistrement en cours…';}">
         <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf'] ?? '') ?>">
 
         <div>

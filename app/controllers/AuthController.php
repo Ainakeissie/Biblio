@@ -2,9 +2,15 @@
 
 class AuthController
 {
+    private static function afficherAutonome(string $vue, array $donnees = []): void
+    {
+        extract($donnees);
+        include __DIR__ . '/../views/' . $vue . '.php';
+    }
+
     public static function formulaireInscription()
     {
-        afficher('auth/inscription', ['titre' => 'Inscription', 'erreurs' => [], 'donnees' => []]);
+        self::afficherAutonome('auth/inscription', ['titre' => 'Inscription', 'erreurs' => [], 'donnees' => []]);
     }
 
     public static function inscrire()
@@ -33,7 +39,7 @@ class AuthController
         }
 
         if (!empty($erreurs)) {
-            afficher('auth/inscription', [
+            self::afficherAutonome('auth/inscription', [
                 'titre' => 'Inscription',
                 'erreurs' => $erreurs,
                 'donnees' => ['nom' => $nom, 'email' => $email]
@@ -51,7 +57,7 @@ class AuthController
 
     public static function formulaireConnexion()
     {
-        afficher('auth/connexion', ['titre' => 'Connexion', 'erreur' => '']);
+        self::afficherAutonome('auth/connexion', ['titre' => 'Connexion', 'erreur' => '']);
     }
 
     public static function connecter()
@@ -62,7 +68,7 @@ class AuthController
 
         $user = Utilisateur::trouverParEmail(Flight::db(), $email);
         if ($user && $user->estBloque()) {
-            afficher('auth/connexion', ['titre' => 'Connexion', 'erreur' => 'Compte bloque. Reessayez plus tard.']);
+            self::afficherAutonome('auth/connexion', ['titre' => 'Connexion', 'erreur' => 'Compte bloque. Reessayez plus tard.']);
             return;
         }
 
@@ -70,7 +76,7 @@ class AuthController
             if ($user) {
                 Utilisateur::enregistrerEchec(Flight::db(), $user->id);
             }
-            afficher('auth/connexion', ['titre' => 'Connexion', 'erreur' => 'Identifiants incorrects']);
+            self::afficherAutonome('auth/connexion', ['titre' => 'Connexion', 'erreur' => 'Identifiants incorrects']);
             return;
         }
 
