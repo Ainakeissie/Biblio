@@ -26,21 +26,20 @@ include __DIR__ . '/../partials/public_header.php';
                 <form method="post" action="<?= e($action) ?>" class="biblio-form" onsubmit="var b=this.querySelector('button[type=\'submit\']'); if(b){b.disabled=true;b.textContent='Enregistrement en cours…';}">
                     <input type="hidden" name="csrf" value="<?= e(csrfJeton()) ?>">
 
-                    <div class="biblio-form-grid">
-                        <div class="biblio-field biblio-field-full">
-                            <label for="livre-titre" class="auth-label">Titre</label>
-                            <input
-                                id="livre-titre"
-                                type="text"
-                                name="titre"
-                                value="<?= e($donnees['titre'] ?? '') ?>"
-                                placeholder="Ex. Les Misérables"
-                                class="biblio-input<?= !empty($erreurs['titre']) ? ' has-error' : '' ?>"
-                            >
-                            <?php if (!empty($erreurs['titre'])) { ?>
-                                <p class="auth-field-error"><?= e($erreurs['titre']) ?></p>
-                            <?php } ?>
-                        </div>
+        <div>
+            <label>Categorie</label><br>
+            <select name="categorie_id">
+                <option value="">Aucune categorie</option>
+                <?php foreach (($categories ?? []) as $categorie) { ?>
+                    <option value="<?= htmlspecialchars((string) $categorie['id']) ?>" <?= (string) ($donnees['categorie_id'] ?? '') === (string) $categorie['id'] ? 'selected' : '' ?>>
+                        <?= htmlspecialchars($categorie['nom']) ?>
+                    </option>
+                <?php } ?>
+            </select>
+            <?php if (!empty($erreurs['categorie_id'])) { ?>
+                <p><?= htmlspecialchars($erreurs['categorie_id']) ?></p>
+            <?php } ?>
+        </div>
 
                         <div class="biblio-field">
                             <label for="livre-auteur" class="auth-label">Auteur</label>

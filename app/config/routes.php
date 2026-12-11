@@ -1,14 +1,13 @@
 <?php
 
 Flight::route('GET /', function () {
-    $db = Flight::db();
-    $livresCatalogue = Livre::lister($db, [], 'titre', 'asc', 1, 100);
-    $livresNouveautes = Livre::lister($db, [], 'annee', 'desc', 1, 16);
-    $categories = Livre::categories($db);
-    $nbLivres = Livre::compter($db, []);
+    $livresCatalogue = LivreService::lister([], 'titre', 'asc', 1, 100);
+    $livresNouveautes = LivreService::lister([], 'annee', 'desc', 1, 16);
+    $categories = LivreService::categories();
+    $nbLivres = LivreService::compter([]);
     $nbCategories = count($categories);
-    $nbEmprunts = (int) $db->query('SELECT COUNT(*) FROM emprunt')->fetchColumn();
-    $nbMembres = (int) $db->query('SELECT COUNT(*) FROM utilisateur')->fetchColumn();
+    $nbEmprunts = EmpruntService::compter();
+    $nbMembres = UtilisateurService::compter();
 
     extract([
         'titre' => 'Biblio — Portail de la bibliothèque',
@@ -38,6 +37,21 @@ Flight::group('', function () {
     Flight::route('GET /profil', [ProfilController::class, 'afficherProfil']);
     Flight::route('POST /profil', [ProfilController::class, 'modifier']);
     Flight::route('POST /profil/mot-de-passe', [ProfilController::class, 'changerMotDePasse']);
+}, [new AuthMiddleware()]);
+
+require __DIR__ . '/routes_livres.php';
+
+Flight::group('', function () {
+    Flight::route('GET /categories', [CategorieController::class, 'liste']);
+    Flight::route('POST /categories', [CategorieController::class, 'ajouter']);
+}, [new GestionnaireMiddleware()]);
+
+Flight::group('', function () {
+    Flight::route('GET /emprunts', [EmpruntController::class, 'liste']);
+}, [new GestionnaireMiddleware()]);
+
+Flight::group('', function () {
+    Flight::route('GET /mes-emprunts', [EmpruntController::class, 'mesEmprunts']);
 }, [new AuthMiddleware()]);
 
 // Flight::route('GET /livres/ajouter', [LivreController::class, 'formulaireAjout'])->addMiddleware(GestionnaireMiddleware::class);

@@ -7,7 +7,7 @@ class LivreService
         $livres = Livre::lister(Flight::db(), $filtres, $tri, $sens, $page, $parPage);
         $total = Livre::compter(Flight::db(), $filtres);
         $nbPages = max(1, (int) ceil($total / $parPage));
-        $categories = Livre::categories(Flight::db());
+        $categories = self::categories();
         return [
             'livres' => $livres,
             'categories' => $categories,
@@ -19,9 +19,24 @@ class LivreService
         ];
     }
 
+    public static function lister($filtres, $tri = 'titre', $sens = 'asc', $page = 1, $parPage = 10)
+    {
+        return Livre::lister(Flight::db(), $filtres, $tri, $sens, (int) $page, (int) $parPage);
+    }
+
+    public static function compter($filtres)
+    {
+        return Livre::compter(Flight::db(), $filtres);
+    }
+
     public static function trouver($id)
     {
         return Livre::trouver(Flight::db(), (int) $id);
+    }
+
+    public static function categories()
+    {
+        return Livre::categories(Flight::db());
     }
 
     public static function trouverAvecArchives($id)

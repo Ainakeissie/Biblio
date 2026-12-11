@@ -1,8 +1,8 @@
 <?php
 $pageCourante = 'connexion';
 $titre = $titre ?? 'Connexion — Biblio';
-$nbLivresCount = Livre::compter(Flight::db(), []);
-$nbCategoriesCount = count(Livre::categories(Flight::db()));
+$nbLivresCount = LivreService::compter([]);
+$nbCategoriesCount = count(LivreService::categories());
 $emailSaisi = $_POST['email'] ?? '';
 include __DIR__ . '/../partials/public_header.php';
 ?>

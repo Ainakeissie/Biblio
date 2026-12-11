@@ -23,48 +23,66 @@ function lienTri(string $colonne, string $tri, string $sens, array $filtres): st
     return '/livres?' . http_build_query($params);
 }
 
-function lienPage(int $page, string $tri, string $sens, array $filtres): string
-{
-    $params = [
-        'recherche' => $filtres['recherche'] ?? '',
-        'categorie' => $filtres['categorie'] ?? '',
-        'tri' => $tri,
-        'sens' => $sens,
-        'page' => $page,
-    ];
-    return '/livres?' . http_build_query($params);
-}
+    <form method="get" action="/livres">
+        <input type="text" name="recherche" placeholder="Titre ou auteur" value="<?= htmlspecialchars($filtres['recherche'] ?? '') ?>">
+        <select name="categorie_id">
+            <option value="">Toutes les categories</option>
+            <?php foreach (($categories ?? []) as $categorie) { ?>
+                <option value="<?= htmlspecialchars((string) $categorie['id']) ?>" <?= (string) ($filtres['categorie_id'] ?? '') === (string) $categorie['id'] ? 'selected' : '' ?>>
+                    <?= htmlspecialchars($categorie['nom']) ?>
+                </option>
+            <?php } ?>
+        </select>
+        <button type="submit">Rechercher</button>
+    </form>
 
-$colonnesTri = [
-    'titre' => 'Titre',
-    'auteur' => 'Auteur',
-    'categorie' => 'Catégorie',
-    'annee' => 'Année',
-];
-$queryDetail = http_build_query([
-    'recherche' => $filtres['recherche'] ?? '',
-    'categorie' => $filtres['categorie'] ?? '',
-    'tri' => $tri,
-    'sens' => $sens,
-    'page' => $page,
-]);
-?>
-
-    <main class="page-section">
-        <div class="container">
-            <div class="page-header">
-                <div>
-                    <div class="page-eyebrow">Fonds documentaire</div>
-                    <h1 class="page-title">Tous les livres</h1>
-                    <p class="page-subtitle">
-                        Recherchez, filtrez par genre et triez l'ensemble des ouvrages disponibles au catalogue.
-                    </p>
-                </div>
-                <?php if (estGestionnaire()) { ?>
-                    <div class="page-actions">
-                        <a href="/livres/ajouter" class="biblio-btn-primary">+ Ajouter un livre</a>
-                        <a href="/livres/corbeille" class="biblio-btn-secondary">Corbeille</a>
-                    </div>
+    <?php if (empty($livres)) { ?>
+        <p>Aucun livre trouvé</p>
+    <?php } else { ?>
+        <?php
+        function lienTri($colonne, $tri, $sens, $filtres, $page)
+        {
+            $nouveauSens = ($tri === $colonne && $sens === 'asc') ? 'desc' : 'asc';
+            $params = [
+                'recherche' => $filtres['recherche'] ?? '',
+                'categorie_id' => $filtres['categorie_id'] ?? '',
+                'tri' => $colonne,
+                'sens' => $nouveauSens,
+                'page' => 1,
+            ];
+            return '/livres?' . http_build_query($params);
+        }
+        function lienPage($page, $tri, $sens, $filtres)
+        {
+            $params = [
+                'recherche' => $filtres['recherche'] ?? '',
+                'categorie_id' => $filtres['categorie_id'] ?? '',
+                'tri' => $tri,
+                'sens' => $sens,
+                'page' => $page,
+            ];
+            return '/livres?' . http_build_query($params);
+        }
+        ?>
+        <table border="1">
+            <thead>
+                <tr>
+                    <th><a href="<?= htmlspecialchars(lienTri('titre', $tri, $sens, $filtres, $page)) ?>">Titre</a></th>
+                    <th><a href="<?= htmlspecialchars(lienTri('auteur', $tri, $sens, $filtres, $page)) ?>">Auteur</a></th>
+                    <th><a href="<?= htmlspecialchars(lienTri('categorie_nom', $tri, $sens, $filtres, $page)) ?>">Categorie</a></th>
+                    <th><a href="<?= htmlspecialchars(lienTri('annee', $tri, $sens, $filtres, $page)) ?>">Annee</a></th>
+                    <th>Disponibilité</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach ($livres as $livre) { ?>
+                    <tr>
+                        <td><a href="/livres/<?= htmlspecialchars((string) $livre->id) ?>?<?= htmlspecialchars(http_build_query(['recherche' => $filtres['recherche'] ?? '', 'categorie_id' => $filtres['categorie_id'] ?? '', 'tri' => $tri, 'sens' => $sens, 'page' => $page])) ?>"><?= htmlspecialchars($livre->titre) ?></a></td>
+                        <td><?= htmlspecialchars($livre->auteur) ?></td>
+                        <td><?= htmlspecialchars($livre->categorie_nom ?? '') ?></td>
+                        <td><?= htmlspecialchars((string) ($livre->annee ?? '')) ?></td>
+                        <td><?= !empty($livre->emprunte) ? 'Emprunté' : 'Disponible' ?></td>
+                    </tr>
                 <?php } ?>
             </div>
 

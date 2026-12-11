@@ -661,16 +661,16 @@ class AdminController {
 **Tâches de Karl : catégories, disponibilité, listes, membres et tableau de bord**
 
 K1. Catégories, branche `feature/categories`
-- [ ] Créer la branche (après fusion migration) et les fichiers (`app/models/Categorie.php`, `app/controllers/CategorieController.php`, `app/views/categories/liste.php`)
-- [ ] Écrire le modèle `Categorie`
-    - [ ] `lister()` : catégories avec nombre de livres non archivés (LEFT JOIN + COUNT), triées par nom
-    - [ ] `nomExiste()` : insensible à la casse
-    - [ ] `creer()` : INSERT et retour de l'id
-- [ ] Adapter `Livre` au passage `categorie` -> `categorie_id`
-    - [ ] `categorie_id` + `categorie_nom` (jointure), filtre/tri adaptés, `creer()`/`modifier()` enregistrent `categorie_id`
-- [ ] Adapter vues/contrôleur livres : liste déroulante catégorie dans le formulaire, affichage `categorie_nom`, filtre par `categorie_id`
-- [ ] Page `/categories` (GestionnaireMiddleware) : liste + formulaire d'ajout (nom obligatoire, doublon refusé, CSRF)
-- [ ] Tester : doublon refusé ; livre créé avec catégorie ; filtre liste OK ; membre sur `/categories` => 403
+- [x] Créer la branche (après fusion migration) et les fichiers (`app/models/Categorie.php`, `app/controllers/CategorieController.php`, `app/views/categories/liste.php`)
+- [x] Écrire le modèle `Categorie`
+    - [x] `lister()` : catégories avec nombre de livres non archivés (LEFT JOIN + COUNT), triées par nom
+    - [x] `nomExiste()` : insensible à la casse
+    - [x] `creer()` : INSERT et retour de l'id
+- [x] Adapter `Livre` au passage `categorie` -> `categorie_id`
+    - [x] `categorie_id` + `categorie_nom` (jointure), filtre/tri adaptés, `creer()`/`modifier()` enregistrent `categorie_id`
+- [x] Adapter vues/contrôleur livres : liste déroulante catégorie dans le formulaire, affichage `categorie_nom`, filtre par `categorie_id`
+- [x] Page `/categories` (GestionnaireMiddleware) : liste + formulaire d'ajout (nom obligatoire, doublon refusé, CSRF)
+- [x] Tester : doublon refusé ; livre créé avec catégorie ; filtre liste OK ; membre sur `/categories` => 403
 
 **Code à écrire (K1)**
 ```
@@ -694,13 +694,13 @@ class CategorieController {
 ```
 
 K2. Disponibilité des livres et règle d'archivage, branche `feature/disponibilite`
-- [ ] Ajouter un indicateur de disponibilité sur la liste et la fiche livre (« Disponible » / « Emprunté », en texte)
-- [ ] Sur la fiche livre (gestionnaire/admin) : afficher l'historique des emprunts (lien vers fiche emprunt, membre, dates, statut)
-- [ ] Bloquer l'archivage d'un livre emprunté
-    - [ ] Dans `LivreController::archiver()`, vérifier `Emprunt::livreEstEmprunte()` avant d'archiver
-    - [ ] Si emprunté : flash erreur + redirection, pas d'archivage
-- [ ] Ajouter le bouton « Emprunter ce livre » (gestionnaire/admin) vers `/emprunts/nouveau?livre=ID` quand le livre est disponible
-- [ ] Tester : livre emprunté non archivable ; livre disponible archivable ; indicateur cohérent
+- [x] Ajouter un indicateur de disponibilité sur la liste et la fiche livre (« Disponible » / « Emprunté », en texte)
+- [x] Sur la fiche livre (gestionnaire/admin) : afficher l'historique des emprunts (lien vers fiche emprunt, membre, dates, statut)
+- [x] Bloquer l'archivage d'un livre emprunté
+    - [x] Dans `LivreController::archiver()`, vérifier `Emprunt::livreEstEmprunte()` avant d'archiver
+    - [x] Si emprunté : flash erreur + redirection, pas d'archivage
+- [x] Ajouter le bouton « Emprunter ce livre » (gestionnaire/admin) vers `/emprunts/nouveau?livre=ID` quand le livre est disponible
+- [x] Tester : livre emprunté non archivable ; livre disponible archivable ; indicateur cohérent
 
 **Code à écrire (K2)**
 ```
@@ -715,14 +715,14 @@ if (Emprunt::livreEstEmprunte(Flight::db(), (int) $id)) {
 ```
 
 K3. Listes d'emprunts, branche `feature/listes-emprunts`
-- [ ] Vue `emprunts/liste.php` (gestionnaire/admin) : tableau de tous les emprunts (n°, membre, date, retour prévu, statut texte)
-    - [ ] Filtres : membre, statut (en_cours / en_retard / termine)
-    - [ ] Lien vers la fiche de chaque emprunt
-- [ ] Vue « Mes emprunts » (membre connecté) : ses propres emprunts avec statut et lien fiche
-- [ ] Contrôleur/routes
-    - [ ] `GET /emprunts` (GestionnaireMiddleware)
-    - [ ] `GET /mes-emprunts` (AuthMiddleware)
-- [ ] Tester : gestionnaire voit tout ; membre ne voit que les siens ; filtres fonctionnent
+- [x] Vue `emprunts/liste.php` (gestionnaire/admin) : tableau de tous les emprunts (n°, membre, date, retour prévu, statut texte)
+    - [x] Filtres : membre, statut (en_cours / en_retard / termine)
+    - [x] Lien vers la fiche de chaque emprunt
+- [x] Vue « Mes emprunts » (membre connecté) : ses propres emprunts avec statut et lien fiche
+- [x] Contrôleur/routes
+    - [x] `GET /emprunts` (GestionnaireMiddleware)
+    - [x] `GET /mes-emprunts` (AuthMiddleware)
+- [x] Tester : gestionnaire voit tout ; membre ne voit que les siens ; filtres fonctionnent
 
 **Code à écrire (K3)**
 ```

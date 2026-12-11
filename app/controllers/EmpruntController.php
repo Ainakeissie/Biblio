@@ -2,14 +2,35 @@
 
 class EmpruntController
 {
+    public static function liste()
+    {
+        $filtres = [
+            'membre_id' => $_GET['membre_id'] ?? '',
+            'statut' => $_GET['statut'] ?? '',
+        ];
+        if (!in_array($filtres['statut'], ['en_cours', 'en_retard', 'termine'], true)) {
+            $filtres['statut'] = '';
+        }
+        Flight::render('emprunts/liste', [
+            'emprunts' => EmpruntService::lister($filtres),
+            'membres' => UtilisateurService::listerMembres(),
+            'filtres' => $filtres,
+        ]);
+    }
+
+    public static function mesEmprunts()
+    {
+        $emprunts = EmpruntService::lister(['membre_id' => idConnecte()]);
+        Flight::render('emprunts/mes_emprunts', ['emprunts' => $emprunts]);
+      
+    }
     public static function formulaireNouveau(): void
     {
-        $db = Flight::db();
         $membreId = isset($_GET['membre']) ? (int) $_GET['membre'] : 0;
         $livreId = isset($_GET['livre']) ? (int) $_GET['livre'] : 0;
 
-        $membres = Utilisateur::listerMembres($db);
-        $livres = Emprunt::livresDisponibles($db);
+        $membres = UtilisateurService::listerMembres();
+        $livres = EmpruntService::livresDisponibles();
 
         $saisie = [
             'membre_id' => $membreId > 0 ? (string) $membreId : '',
@@ -28,7 +49,6 @@ class EmpruntController
     public static function enregistrer(): void
     {
         csrfVerifier($_POST['csrf'] ?? null);
-        $db = Flight::db();
 
         $saisie = [
             'membre_id' => trim((string) ($_POST['membre_id'] ?? '')),
@@ -38,9 +58,9 @@ class EmpruntController
             'date_retour_prevue' => trim((string) ($_POST['date_retour_prevue'] ?? '')),
         ];
 
-        $membres = Utilisateur::listerMembres($db);
+        $membres = UtilisateurService::listerMembres();
         $erreurs = self::valider($saisie, $membres);
-        $livres = Emprunt::livresDisponibles($db);
+        $livres = EmpruntService::livresDisponibles();
 
         if (empty($erreurs['livre_ids'])) {
             $idsDisponibles = array_map(function ($livre) {
@@ -69,11 +89,11 @@ class EmpruntController
         $date = $saisie['date_retour_prevue'] . ' 23:59:59';
 
         try {
-            $id = Emprunt::creer($db, $membreId, (int) idConnecte(), $livreIds, $date);
+            $id = EmpruntService::creer($membreId, (int) idConnecte(), $livreIds, $date);
             flash('succes', 'Emprunt enregistré');
             Flight::redirect('/emprunts/' . $id);
         } catch (RuntimeException $e) {
-            $livres = Emprunt::livresDisponibles($db);
+            $livres = EmpruntService::livresDisponibles();
             $erreurs['general'] = "Un des livres vient d\'être emprunté. Choisissez-en un autre.";
             // Garder seulement les livres encore disponibles cochés
             $idsDisponibles = array_map(function ($livre) {
@@ -93,8 +113,7 @@ class EmpruntController
 
     public static function detail(string $id): void
     {
-        $db = Flight::db();
-        $emprunt = Emprunt::trouver($db, (int) $id);
+        $emprunt = EmpruntService::trouver((int) $id);
         if ($emprunt === null) {
             Flight::notFound();
             return;
@@ -107,7 +126,7 @@ class EmpruntController
             return;
         }
 
-        $lignes = Emprunt::lignes($db, (int) $emprunt->id);
+        $lignes = EmpruntService::lignes((int) $emprunt->id);
         Flight::render('emprunts/fiche', [
             'emprunt' => $emprunt,
             'lignes' => $lignes,
@@ -117,20 +136,19 @@ class EmpruntController
     public static function retour(string $id, string $ligneId): void
     {
         csrfVerifier($_POST['csrf'] ?? null);
-        $db = Flight::db();
 
-        $emprunt = Emprunt::trouver($db, (int) $id);
+        $emprunt = EmpruntService::trouver((int) $id);
         if ($emprunt === null) {
             Flight::notFound();
             return;
         }
 
-        if (!Emprunt::ligneAppartient($db, (int) $ligneId, (int) $id)) {
+        if (!EmpruntService::ligneAppartient((int) $ligneId, (int) $id)) {
             Flight::notFound();
             return;
         }
 
-        Emprunt::retourner($db, (int) $ligneId);
+        EmpruntService::retourner((int) $ligneId);
         flash('succes', 'Livre marqué comme rendu');
         Flight::redirect('/emprunts/' . (int) $id);
     }
@@ -159,7 +177,7 @@ class EmpruntController
         $dateStr = $saisie['date_retour_prevue'] ?? '';
         $date = DateTime::createFromFormat('Y-m-d', $dateStr);
         $erreursDate = DateTime::getLastErrors();
-        $dateValide = $date !== false && $erreursDate !== false && $erreursDate['warning_count'] === 0 && $erreursDate['error_count'] === 0 && $date->format('Y-m-d') === $dateStr;
+        $dateValide = $date !== false && ($erreursDate === false || ($erreursDate['warning_count'] === 0 && $erreursDate['error_count'] === 0)) && $date->format('Y-m-d') === $dateStr;
         if (!$dateValide) {
             $erreurs['date_retour_prevue'] = 'La date de retour prévue est invalide.';
         } else {

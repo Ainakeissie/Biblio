@@ -3,8 +3,8 @@ $pageCourante = 'inscription';
 $titre = $titre ?? 'Inscription — Biblio';
 $erreurs = $erreurs ?? [];
 $donnees = $donnees ?? [];
-$nbLivresCount = Livre::compter(Flight::db(), []);
-$nbCategoriesCount = count(Livre::categories(Flight::db()));
+$nbLivresCount = LivreService::compter([]);
+$nbCategoriesCount = count(LivreService::categories());
 include __DIR__ . '/../partials/public_header.php';
 ?>
 

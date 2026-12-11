@@ -4,7 +4,7 @@ class ProfilController
 {
     public static function afficherProfil()
     {
-        $user = Utilisateur::trouver(Flight::db(), $_SESSION['user_id']);
+        $user = UtilisateurService::trouver($_SESSION['user_id']);
         afficher('profil/index', [
             'titre' => 'Mon profil',
             'user' => $user,
@@ -17,7 +17,7 @@ class ProfilController
     public static function modifier()
     {
         csrfVerifier($_POST['csrf'] ?? '');
-        $user = Utilisateur::trouver(Flight::db(), $_SESSION['user_id']);
+        $user = UtilisateurService::trouver($_SESSION['user_id']);
         $nom = trim($_POST['nom'] ?? '');
         $email = trim($_POST['email'] ?? '');
         $erreurs = [];
@@ -28,7 +28,7 @@ class ProfilController
         if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $erreurs['email'] = 'Email invalide';
         }
-        $autre = Utilisateur::trouverParEmail(Flight::db(), $email);
+        $autre = UtilisateurService::trouverParEmail($email);
         if ($autre && $autre->id != $user->id) {
             $erreurs['email'] = 'Cet email est deja utilise';
         }
@@ -44,13 +44,11 @@ class ProfilController
             return;
         }
 
-        Utilisateur::modifierProfil(Flight::db(), $user->id, $nom, $email);
+        UtilisateurService::modifierProfil($user->id, $nom, $email);
 
         if ($email !== $user->email) {
-            $sql = 'UPDATE utilisateur SET email_verifie_le = NULL WHERE id = :id';
-            $stmt = Flight::db()->prepare($sql);
-            $stmt->execute([':id' => $user->id]);
-            $jeton = Utilisateur::creerJeton(Flight::db(), $user->id, 'verification', 60);
+            UtilisateurService::effacerVerification($user->id);
+            $jeton = UtilisateurService::creerJeton($user->id, 'verification', 60);
             ecrireLien($email, '/verification/' . $jeton);
             flash('succes', 'Profil modifie. Un lien de verification a ete envoye.');
         } else {
@@ -63,7 +61,7 @@ class ProfilController
     public static function changerMotDePasse()
     {
         csrfVerifier($_POST['csrf'] ?? '');
-        $user = Utilisateur::trouver(Flight::db(), $_SESSION['user_id']);
+        $user = UtilisateurService::trouver($_SESSION['user_id']);
         $ancien = $_POST['ancien'] ?? '';
         $nouveau = $_POST['nouveau'] ?? '';
         $confirmation = $_POST['confirmation'] ?? '';
@@ -90,7 +88,7 @@ class ProfilController
             return;
         }
 
-        Utilisateur::changerMotDePasse(Flight::db(), $user->id, $nouveau);
+        UtilisateurService::changerMotDePasse($user->id, $nouveau);
         flash('succes', 'Mot de passe modifie');
         Flight::redirect('/profil');
     }

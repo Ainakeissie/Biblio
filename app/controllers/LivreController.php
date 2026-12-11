@@ -6,7 +6,7 @@ class LivreController
     {
         $filtres = [
             'recherche' => $_GET['recherche'] ?? '',
-            'categorie' => $_GET['categorie'] ?? '',
+            'categorie_id' => $_GET['categorie_id'] ?? '',
         ];
         $tri = $_GET['tri'] ?? 'titre';
         $sens = $_GET['sens'] ?? 'asc';
@@ -27,7 +27,7 @@ class LivreController
         $retour = '/livres';
         $query = http_build_query([
             'recherche' => $_GET['recherche'] ?? '',
-            'categorie' => $_GET['categorie'] ?? '',
+            'categorie_id' => $_GET['categorie_id'] ?? '',
             'tri' => $_GET['tri'] ?? 'titre',
             'sens' => $_GET['sens'] ?? 'asc',
             'page' => $_GET['page'] ?? 1,
@@ -35,7 +35,11 @@ class LivreController
         if ($query !== '') {
             $retour = '/livres?' . $query;
         }
-        Flight::render('livres/detail', ['livre' => $livre, 'retour' => $retour]);
+        $historique = [];
+        if (estGestionnaire()) {
+            $historique = EmpruntService::historiqueLivre((int) $livre->id);
+        }
+        Flight::render('livres/detail', ['livre' => $livre, 'retour' => $retour, 'historique' => $historique]);
     }
 
     public static function formulaireAjout()
@@ -44,7 +48,8 @@ class LivreController
         Flight::render('livres/formulaire', [
             'titrePage' => 'Ajouter un livre',
             'action' => '/livres/ajouter',
-            'donnees' => ['titre' => '', 'auteur' => '', 'categorie' => '', 'isbn' => '', 'annee' => '', 'description' => ''],
+            'donnees' => ['titre' => '', 'auteur' => '', 'categorie_id' => '', 'isbn' => '', 'annee' => '', 'description' => ''],
+            'categories' => LivreService::categories(),
             'erreurs' => []
         ]);
     }
@@ -60,13 +65,15 @@ class LivreController
                 'titrePage' => 'Ajouter un livre',
                 'action' => '/livres/ajouter',
                 'donnees' => $donnees,
+                'categories' => LivreService::categories(),
                 'erreurs' => $erreurs
             ]);
             return;
         }
         if ($donnees['annee'] === '') { $donnees['annee'] = null; }
         if ($donnees['isbn'] === '') { $donnees['isbn'] = null; }
-        if ($donnees['categorie'] === '') { $donnees['categorie'] = null; }
+        if ($donnees['categorie_id'] === '') { $donnees['categorie_id'] = null; }
+        else { $donnees['categorie_id'] = (int) $donnees['categorie_id']; }
         if ($donnees['description'] === '') { $donnees['description'] = null; }
         $id = LivreService::creer($donnees);
         $_SESSION['flash'] = ['type' => 'succes', 'message' => 'Livre enregistre'];
@@ -84,7 +91,7 @@ class LivreController
         $donnees = [
             'titre' => $livre->titre,
             'auteur' => $livre->auteur,
-            'categorie' => $livre->categorie ?? '',
+            'categorie_id' => $livre->categorie_id ?? '',
             'isbn' => $livre->isbn ?? '',
             'annee' => $livre->annee ?? '',
             'description' => $livre->description ?? '',
@@ -92,6 +99,7 @@ class LivreController
         Flight::render('livres/formulaire', [
             'titrePage' => 'Modifier un livre',
             'action' => '/livres/' . $livre->id . '/modifier',
+            'categories' => LivreService::categories(),
             'donnees' => $donnees,
             'erreurs' => []
         ]);
@@ -113,13 +121,15 @@ class LivreController
                 'titrePage' => 'Modifier un livre',
                 'action' => '/livres/' . $id . '/modifier',
                 'donnees' => $donnees,
+                'categories' => LivreService::categories(),
                 'erreurs' => $erreurs
             ]);
             return;
         }
         if ($donnees['annee'] === '') { $donnees['annee'] = null; }
         if ($donnees['isbn'] === '') { $donnees['isbn'] = null; }
-        if ($donnees['categorie'] === '') { $donnees['categorie'] = null; }
+        if ($donnees['categorie_id'] === '') { $donnees['categorie_id'] = null; }
+        else { $donnees['categorie_id'] = (int) $donnees['categorie_id']; }
         if ($donnees['description'] === '') { $donnees['description'] = null; }
         LivreService::modifier((int) $id, $donnees);
         $_SESSION['flash'] = ['type' => 'succes', 'message' => 'Livre enregistre'];
@@ -131,7 +141,7 @@ class LivreController
         return [
             'titre' => trim($_POST['titre'] ?? ''),
             'auteur' => trim($_POST['auteur'] ?? ''),
-            'categorie' => trim($_POST['categorie'] ?? ''),
+            'categorie_id' => trim($_POST['categorie_id'] ?? ''),
             'isbn' => trim($_POST['isbn'] ?? ''),
             'annee' => trim($_POST['annee'] ?? ''),
             'description' => trim($_POST['description'] ?? ''),
@@ -162,6 +172,12 @@ class LivreController
         if ($donnees['auteur'] === '') {
             $erreurs['auteur'] = "L'auteur est obligatoire";
         }
+        if ($donnees['categorie_id'] !== '') {
+            $idsCategories = array_map('intval', array_column(LivreService::categories(), 'id'));
+            if (!ctype_digit($donnees['categorie_id']) || !in_array((int) $donnees['categorie_id'], $idsCategories, true)) {
+                $erreurs['categorie_id'] = 'Choisissez une categorie valide';
+            }
+        }
         if ($donnees['annee'] !== '') {
             if (!ctype_digit($donnees['annee']) || (int) $donnees['annee'] < 0 || (int) $donnees['annee'] > 2026) {
                 $erreurs['annee'] = "L'annee n'est pas valide";
@@ -185,6 +201,11 @@ class LivreController
         $livre = LivreService::trouver($id);
         if ($livre === null) {
             Flight::notFound();
+            return;
+        }
+        if (EmpruntService::livreEstEmprunte((int) $livre->id)) {
+            flash('erreur', 'Ce livre est actuellement emprunté et ne peut pas être archivé.');
+            Flight::redirect('/livres/' . (int) $livre->id);
             return;
         }
         LivreService::archiver($id);
