@@ -734,9 +734,9 @@ public static function mesEmprunts(): void  // GET /mes-emprunts (connecté)
 ```
 
 K4. Membres, branche `feature/membres`
-- [ ] Liste des membres (`/membres`, GestionnaireMiddleware)
-    - [ ] Tableau : nom, e-mail, nombre d'emprunts en cours / total (requête préparée)
-    - [ ] Recherche par nom ou e-mail
+- [x] Liste des membres (`/membres`, GestionnaireMiddleware)
+    - [x] Tableau : nom, e-mail, nombre d'emprunts en cours / total (requête préparée)
+    - [x] Recherche par nom ou e-mail
 - [ ] Fiche membre (`/membres/@id`, GestionnaireMiddleware)
     - [ ] Infos du membre + historique de ses emprunts (lien fiche emprunt, statut)
     - [ ] Bouton « Enregistrer un emprunt » vers `/emprunts/nouveau?membre=ID`

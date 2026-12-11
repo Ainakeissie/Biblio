@@ -147,6 +147,25 @@ class Utilisateur
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    public static function listerAvecEmprunts(PDO $db, string $recherche = ''): array
+    {
+        $sql = "SELECT u.id, u.nom, u.email,
+            SUM(CASE WHEN EXISTS (SELECT 1 FROM ligne_emprunt le WHERE le.emprunt_id = e.id AND le.date_retour IS NULL) THEN 1 ELSE 0 END) AS nb_en_cours,
+            COUNT(e.id) AS nb_total
+            FROM utilisateur u
+            LEFT JOIN emprunt e ON e.utilisateur_id = u.id
+            WHERE u.role = 'membre'";
+        $params = [];
+        if (trim($recherche) !== '') {
+            $sql .= ' AND (u.nom LIKE :recherche OR u.email LIKE :recherche)';
+            $params[':recherche'] = '%' . $recherche . '%';
+        }
+        $sql .= ' GROUP BY u.id, u.nom, u.email ORDER BY u.nom ASC';
+        $stmt = $db->prepare($sql);
+        $stmt->execute($params);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
     public static function lister(PDO $db, string $recherche = ''): array
     {
         $sql = "SELECT id, nom, email, role, email_verifie_le FROM utilisateur";

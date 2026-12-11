@@ -22,7 +22,7 @@ function lienTri(string $colonne, string $tri, string $sens, array $filtres): st
     ];
     return '/livres?' . http_build_query($params);
 }
-
+?>
     <form method="get" action="/livres">
         <input type="text" name="recherche" placeholder="Titre ou auteur" value="<?= htmlspecialchars($filtres['recherche'] ?? '') ?>">
         <select name="categorie_id">

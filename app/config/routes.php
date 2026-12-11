@@ -51,6 +51,10 @@ Flight::group('', function () {
 }, [new GestionnaireMiddleware()]);
 
 Flight::group('', function () {
+    Flight::route('GET /membres', [MembreController::class, 'liste']);
+}, [new GestionnaireMiddleware()]);
+
+Flight::group('', function () {
     Flight::route('GET /mes-emprunts', [EmpruntController::class, 'mesEmprunts']);
 }, [new AuthMiddleware()]);
 
