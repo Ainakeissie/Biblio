@@ -44,11 +44,11 @@
             <tbody>
                 <?php foreach ($emprunts as $emprunt) { ?>
                     <tr>
-                        <td><a href="/emprunts/<?= htmlspecialchars((string) $emprunt['id']) ?>"><?= htmlspecialchars((string) $emprunt['id']) ?></a></td>
-                        <td><?= htmlspecialchars($emprunt['nom_membre']) ?></td>
-                        <td><?= htmlspecialchars($emprunt['date_emprunt']) ?></td>
-                        <td><?= htmlspecialchars($emprunt['date_retour_prevue']) ?></td>
-                        <td><?= htmlspecialchars($statuts[$emprunt['statut']] ?? $emprunt['statut']) ?></td>
+                        <td><a href="/emprunts/<?= htmlspecialchars((string) $emprunt->id) ?>"><?= htmlspecialchars((string) $emprunt->id) ?></a></td>
+                        <td><?= htmlspecialchars((string) ($emprunt->nom_membre ?? '')) ?></td>
+                        <td><?= htmlspecialchars((string) $emprunt->date_emprunt) ?></td>
+                        <td><?= htmlspecialchars((string) $emprunt->date_retour_prevue) ?></td>
+                        <td><?= htmlspecialchars($statuts[$emprunt->statut] ?? (string) $emprunt->statut) ?></td>
                     </tr>
                 <?php } ?>
             </tbody>

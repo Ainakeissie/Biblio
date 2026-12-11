@@ -39,7 +39,7 @@ class Livre
         $parPage = max(1, $parPage);
         $offset = ($page - 1) * $parPage;
         $sql = "SELECT l.*, c.nom AS categorie_nom,
-                       EXISTS (SELECT 1 FROM emprunt e WHERE e.livre_id = l.id AND e.date_retour IS NULL) AS emprunte
+                       EXISTS (SELECT 1 FROM ligne_emprunt le WHERE le.livre_id = l.id AND le.date_retour IS NULL) AS emprunte
                 FROM livre l
                 LEFT JOIN categorie c ON c.id = l.categorie_id
                 $where
@@ -78,7 +78,7 @@ class Livre
     public static function trouver(PDO $db, int $id, bool $avecArchives = false)
     {
         $sql = "SELECT l.*, c.nom AS categorie_nom,
-                       EXISTS (SELECT 1 FROM emprunt e WHERE e.livre_id = l.id AND e.date_retour IS NULL) AS emprunte
+                       EXISTS (SELECT 1 FROM ligne_emprunt le WHERE le.livre_id = l.id AND le.date_retour IS NULL) AS emprunte
                 FROM livre l
                 LEFT JOIN categorie c ON c.id = l.categorie_id
                 WHERE l.id = :id";

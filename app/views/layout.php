@@ -23,7 +23,7 @@
                 <?php if (isset($_SESSION['role']) && $_SESSION['role'] === 'admin') { ?>
                     <a href="/admin/utilisateurs">Administration</a>
                 <?php } ?>
-                <form method="post" action="/deconnexion" style="display:inline;">
+                <form method="post" action="/deconnexion" style="display:inline;" onsubmit="var b=this.querySelector('button[type=\'submit\']'); if(b){b.disabled=true;b.textContent='Enregistrement en cours…';}">
                     <input type="hidden" name="csrf" value="<?= htmlspecialchars(csrfJeton()) ?>">
                     <button type="submit">Deconnexion</button>
                 </form>

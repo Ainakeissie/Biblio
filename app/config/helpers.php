@@ -62,3 +62,31 @@ function ecrireLien($email, $lien)
     $ligne = date('Y-m-d H:i:s') . ' | ' . $email . ' | ' . $lien . "\n";
     file_put_contents(__DIR__ . '/../../emails.log', $ligne, FILE_APPEND);
 }
+
+const DUREE_EMPRUNT_JOURS = 14; // à justifier par une source
+
+function formatDate($date)
+{
+    if (empty($date)) {
+        return '-';
+    }
+    $timestamp = strtotime($date);
+    if ($timestamp === false) {
+        return '-';
+    }
+    return date('d/m/Y', $timestamp);
+}
+
+function libelleStatut($statut)
+{
+    if ($statut === 'en_cours') {
+        return 'En cours';
+    }
+    if ($statut === 'en_retard') {
+        return 'En retard';
+    }
+    if ($statut === 'termine') {
+        return 'Terminé';
+    }
+    return (string) $statut;
+}
