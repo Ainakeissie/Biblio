@@ -48,7 +48,7 @@ include __DIR__ . '/../partials/public_header.php';
                         Renseignez vos informations ci-dessous pour activer votre accès personnel.
                     </p>
 
-                    <form method="post" action="/inscription" class="auth-form">
+                    <form method="post" action="/inscription" class="auth-form" onsubmit="var b=this.querySelector('button[type=\'submit\']'); if(b){b.disabled=true;b.textContent='Enregistrement en cours…';}">
                         <input type="hidden" name="csrf" value="<?= e(csrfJeton()) ?>">
 
                         <div class="auth-field">

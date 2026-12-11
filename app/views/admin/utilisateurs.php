@@ -50,7 +50,7 @@
                             <?php if ($idUtilisateur === $monId) { ?>
                                 Vous
                             <?php } else { ?>
-                                <form method="post" action="/admin/utilisateurs/<?= $idUtilisateur ?>/role" onsubmit="return confirm('Changer le rôle de cette personne ?')">
+                                <form method="post" action="/admin/utilisateurs/<?= $idUtilisateur ?>/role" onsubmit="if(!confirm('Changer le rôle de cette personne ?')) return false; var b=this.querySelector('button[type=\'submit\']'); if(b){b.disabled=true;b.textContent='Enregistrement en cours…';}">
                                     <input type="hidden" name="csrf" value="<?= e(csrfJeton()) ?>">
                                     <select name="role">
                                         <?php foreach ($roles as $role) { ?>

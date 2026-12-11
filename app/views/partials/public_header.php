@@ -61,7 +61,7 @@ $pageCourante = $pageCourante ?? '';
                             <?php if (estAdmin()) { ?>
                                 <a href="/admin/utilisateurs">Administration</a>
                             <?php } ?>
-                            <form method="post" action="/deconnexion">
+                            <form method="post" action="/deconnexion" onsubmit="var b=this.querySelector('button[type=\'submit\']'); if(b){b.disabled=true;b.textContent='Enregistrement en cours…';}">
                                 <input type="hidden" name="csrf" value="<?= e(csrfJeton()) ?>">
                                 <button type="submit">Déconnexion</button>
                             </form>

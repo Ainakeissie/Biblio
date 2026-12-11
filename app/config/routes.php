@@ -52,6 +52,9 @@ Flight::route('GET /emprunts/@id:[0-9]+', [EmpruntController::class, 'detail'])-
 Flight::route('POST /emprunts/@id:[0-9]+/lignes/@ligneId:[0-9]+/retour', [EmpruntController::class, 'retour'])->addMiddleware(GestionnaireMiddleware::class);
 
 Flight::map('notFound', function () {
+    http_response_code(404);
     Flight::response()->status(404);
-    afficher('erreurs/404', ['titre' => 'Page introuvable']);
+    $titre = 'Page introuvable — Biblio';
+    $pageCourante = '404';
+    include __DIR__ . '/../views/erreurs/404.php';
 });

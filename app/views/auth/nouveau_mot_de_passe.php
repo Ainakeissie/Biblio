@@ -1,6 +1,6 @@
 <h2>Nouveau mot de passe</h2>
 
-<form method="post" action="/reinitialisation/<?= e($jeton) ?>">
+<form method="post" action="/reinitialisation/<?= e($jeton) ?>" onsubmit="var b=this.querySelector('button[type=\'submit\']'); if(b){b.disabled=true;b.textContent='Enregistrement en cours…';}">
     <input type="hidden" name="csrf" value="<?= e(csrfJeton()) ?>">
 
     <div>

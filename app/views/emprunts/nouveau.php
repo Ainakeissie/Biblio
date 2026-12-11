@@ -18,7 +18,7 @@
         <p style="color:red;"><?= e($erreurs['general']) ?></p>
     <?php } ?>
 
-    <form method="post" action="/emprunts">
+    <form method="post" action="/emprunts" onsubmit="var b=this.querySelector('button[type=\'submit\']'); if(b){b.disabled=true;b.textContent='Enregistrement en cours…';}">
         <input type="hidden" name="csrf" value="<?= e(csrfJeton()) ?>">
 
         <div>

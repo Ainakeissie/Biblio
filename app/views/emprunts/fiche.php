@@ -64,7 +64,7 @@
                                 <?php } else { ?>
                                     Non rendu
                                     <?php if ($estGestionnaire) { ?>
-                                        <form method="post" action="/emprunts/<?= e((string) $emprunt->id) ?>/lignes/<?= e((string) ($ligne['id'] ?? '')) ?>/retour" style="display:inline;" onsubmit="return confirm('Marquer ce livre comme rendu ?')">
+                                        <form method="post" action="/emprunts/<?= e((string) $emprunt->id) ?>/lignes/<?= e((string) ($ligne['id'] ?? '')) ?>/retour" style="display:inline;" onsubmit="if(!confirm('Marquer ce livre comme rendu ?')) return false; var b=this.querySelector('button[type=\'submit\']'); if(b){b.disabled=true;b.textContent='Enregistrement en cours…';}">
                                             <input type="hidden" name="csrf" value="<?= e(csrfJeton()) ?>">
                                             <button type="submit">Marquer comme rendu</button>
                                         </form>

@@ -26,7 +26,7 @@ include __DIR__ . '/../partials/public_header.php';
                         <div class="auth-alert" role="alert"><?= e($erreur) ?></div>
                     <?php } ?>
 
-                    <form method="post" action="/connexion" class="auth-form">
+                    <form method="post" action="/connexion" class="auth-form" onsubmit="var b=this.querySelector('button[type=\'submit\']'); if(b){b.disabled=true;b.textContent='Enregistrement en cours…';}">
                         <input type="hidden" name="csrf" value="<?= e(csrfJeton()) ?>">
 
                         <div class="auth-field">
