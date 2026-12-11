@@ -65,22 +65,27 @@ class AuthController
         csrfVerifier($_POST['csrf'] ?? '');
         $email = trim($_POST['email'] ?? '');
         $motDePasse = $_POST['mot_de_passe'] ?? '';
+        $db = Flight::db();
 
-        $user = Utilisateur::trouverParEmail(Flight::db(), $email);
+        $user = Utilisateur::trouverParEmail($db, $email);
         if ($user && $user->estBloque()) {
+            AuditLog::enregistrer($db, 'connexion_echouee', 'Compte bloqué', $email, (int) $user->id);
             self::afficherAutonome('auth/connexion', ['titre' => 'Connexion', 'erreur' => 'Compte bloque. Reessayez plus tard.']);
             return;
         }
 
         if (!$user || !password_verify($motDePasse, $user->mot_de_passe)) {
             if ($user) {
-                Utilisateur::enregistrerEchec(Flight::db(), $user->id);
+                Utilisateur::enregistrerEchec($db, $user->id);
+                AuditLog::enregistrer($db, 'connexion_echouee', 'Identifiants incorrects', $email, (int) $user->id);
+            } else {
+                AuditLog::enregistrer($db, 'connexion_echouee', 'Identifiants incorrects (email inconnu)', $email, null);
             }
             self::afficherAutonome('auth/connexion', ['titre' => 'Connexion', 'erreur' => 'Identifiants incorrects']);
             return;
         }
 
-        Utilisateur::reinitialiserEchecs(Flight::db(), $user->id);
+        Utilisateur::reinitialiserEchecs($db, $user->id);
         session_regenerate_id(true);
         $_SESSION['user_id'] = $user->id;
         $_SESSION['role'] = $user->role;

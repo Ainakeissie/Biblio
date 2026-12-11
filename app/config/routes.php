@@ -45,6 +45,7 @@ Flight::group('', function () {
 
 Flight::route('GET /admin/utilisateurs', [AdminController::class, 'liste'])->addMiddleware(AdminMiddleware::class);
 Flight::route('POST /admin/utilisateurs/@id:[0-9]+/role', [AdminController::class, 'changerRole'])->addMiddleware(AdminMiddleware::class);
+Flight::route('GET /admin/journal', [AdminController::class, 'journal'])->addMiddleware(AdminMiddleware::class);
 
 Flight::route('GET /emprunts/nouveau', [EmpruntController::class, 'formulaireNouveau'])->addMiddleware(GestionnaireMiddleware::class);
 Flight::route('POST /emprunts', [EmpruntController::class, 'enregistrer'])->addMiddleware(GestionnaireMiddleware::class);
@@ -55,6 +56,8 @@ Flight::route('GET /ventes/nouvelle', [VenteController::class, 'formulaireNouvel
 Flight::route('POST /ventes', [VenteController::class, 'enregistrer'])->addMiddleware(GestionnaireMiddleware::class);
 Flight::route('GET /ventes/@id:[0-9]+', [VenteController::class, 'detail'])->addMiddleware(AuthMiddleware::class);
 Flight::route('POST /ventes/@id:[0-9]+/statut', [VenteController::class, 'changerStatut'])->addMiddleware(GestionnaireMiddleware::class);
+
+Flight::route('POST /livres/@id:[0-9]+/supprimer', [LivreController::class, 'supprimerDefinitivement'])->addMiddleware(GestionnaireMiddleware::class);
 
 Flight::map('notFound', function () {
     http_response_code(404);

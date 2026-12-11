@@ -42,10 +42,14 @@ include __DIR__ . '/../partials/public_header.php';
                                     <tr>
                                         <td><strong><?= e($livre->titre) ?></strong></td>
                                         <td><?= e($livre->auteur) ?></td>
-                                        <td>
-                                            <form method="post" action="/livres/<?= e((string) $livre->id) ?>/restaurer" onsubmit="var b=this.querySelector('button[type=\'submit\']'); if(b){b.disabled=true;b.textContent='Enregistrement en cours…';}">
+                                        <td style="display:flex;gap:8px;align-items:center;">
+                                            <form method="post" action="/livres/<?= e((string) $livre->id) ?>/restaurer">
                                                 <input type="hidden" name="csrf" value="<?= e(csrfJeton()) ?>">
                                                 <button type="submit" class="biblio-btn-secondary biblio-btn-sm">Restaurer</button>
+                                            </form>
+                                            <form method="post" action="/livres/<?= e((string) $livre->id) ?>/supprimer" onsubmit="if(!confirm('Supprimer définitivement ce livre ? Cette action est irréversible.')){event.preventDefault();return false;}">
+                                                <input type="hidden" name="csrf" value="<?= e(csrfJeton()) ?>">
+                                                <button type="submit" class="biblio-btn-danger biblio-btn-sm">Supprimer définitivement</button>
                                             </form>
                                         </td>
                                     </tr>

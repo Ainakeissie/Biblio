@@ -188,6 +188,13 @@ class LivreController
             return;
         }
         LivreService::archiver($id);
+        AuditLog::enregistrer(
+            Flight::db(),
+            'suppression_logique',
+            'Livre archivé: ' . $livre->titre,
+            'livre#' . (int) $id,
+            (int) idConnecte()
+        );
         $_SESSION['flash'] = ['type' => 'succes', 'message' => 'Livre archive'];
         Flight::redirect('/livres');
     }
@@ -210,6 +217,31 @@ class LivreController
         }
         LivreService::restaurer($id);
         $_SESSION['flash'] = ['type' => 'succes', 'message' => 'Livre restaure'];
+        Flight::redirect('/livres/corbeille');
+    }
+
+    public static function supprimerDefinitivement($id)
+    {
+        self::verifierGestionnaire();
+        self::verifierCsrf();
+        $livre = LivreService::trouverAvecArchives($id);
+        if ($livre === null || $livre->archive_le === null) {
+            Flight::notFound();
+            return;
+        }
+        try {
+            LivreService::supprimerDefinitivement($id);
+            AuditLog::enregistrer(
+                Flight::db(),
+                'suppression_definitive',
+                'Livre supprimé définitivement: ' . $livre->titre,
+                'livre#' . (int) $id,
+                (int) idConnecte()
+            );
+            $_SESSION['flash'] = ['type' => 'succes', 'message' => 'Livre supprimé définitivement'];
+        } catch (PDOException $e) {
+            $_SESSION['flash'] = ['type' => 'erreur', 'message' => 'Suppression impossible : ce livre est lié à des emprunts ou des ventes.'];
+        }
         Flight::redirect('/livres/corbeille');
     }
 }

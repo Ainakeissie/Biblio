@@ -58,4 +58,9 @@ class LivreService
     {
         return Livre::listerArchives(Flight::db());
     }
+
+    public static function supprimerDefinitivement($id)
+    {
+        Livre::supprimerDefinitivement(Flight::db(), (int) $id);
+    }
 }

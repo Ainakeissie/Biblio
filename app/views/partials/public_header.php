@@ -60,6 +60,7 @@ $pageCourante = $pageCourante ?? '';
                             <?php } ?>
                             <?php if (estAdmin()) { ?>
                                 <a href="/admin/utilisateurs">Administration</a>
+                                <a href="/admin/journal">Journal des actions</a>
                             <?php } ?>
                             <form method="post" action="/deconnexion" onsubmit="var b=this.querySelector('button[type=\'submit\']'); if(b){b.disabled=true;b.textContent='Enregistrement en cours…';}">
                                 <input type="hidden" name="csrf" value="<?= e(csrfJeton()) ?>">

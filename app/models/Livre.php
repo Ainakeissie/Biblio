@@ -145,4 +145,11 @@ class Livre
         $stmt = $db->query($sql);
         return $stmt->fetchAll(PDO::FETCH_CLASS, self::class);
     }
+
+    public static function supprimerDefinitivement(PDO $db, int $id): void
+    {
+        $sql = 'DELETE FROM livre WHERE id = :id AND archive_le IS NOT NULL';
+        $stmt = $db->prepare($sql);
+        $stmt->execute([':id' => $id]);
+    }
 }

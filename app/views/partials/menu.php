@@ -23,6 +23,7 @@
 
         <?php if (estAdmin()) { ?>
             <a href="/admin/utilisateurs">Comptes</a>
+            <a href="/admin/journal">Journal</a>
         <?php } ?>
 
         <a href="/profil">Profil</a>
