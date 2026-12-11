@@ -36,3 +36,8 @@ Cette commande est à exécuter une seule fois sur une base vide. Pour recréer 
 rm database/database.db
 sqlite3 database/database.db < database/schema.sql
 ```
+
+Login et role de base (Admin et gestionnaire)
+```
+php database/creer_comptes_test.php
+```

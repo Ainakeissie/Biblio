@@ -90,3 +90,11 @@ function libelleStatut($statut)
     }
     return (string) $statut;
 }
+
+function formatPrix(?int $montant): string
+{
+    if ($montant === null) {
+        return '-';
+    }
+    return number_format($montant, 0, ',', ' ') . ' Ar';
+}
