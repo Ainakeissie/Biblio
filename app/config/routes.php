@@ -1,7 +1,26 @@
 <?php
 
 Flight::route('GET /', function () {
-    afficher('accueil', ['titre' => 'Accueil']);
+    $db = Flight::db();
+    $livresCatalogue = Livre::lister($db, [], 'titre', 'asc', 1, 100);
+    $livresNouveautes = Livre::lister($db, [], 'annee', 'desc', 1, 16);
+    $categories = Livre::categories($db);
+    $nbLivres = Livre::compter($db, []);
+    $nbCategories = count($categories);
+    $nbEmprunts = (int) $db->query('SELECT COUNT(*) FROM emprunt')->fetchColumn();
+    $nbMembres = (int) $db->query('SELECT COUNT(*) FROM utilisateur')->fetchColumn();
+
+    extract([
+        'titre' => 'Biblio — Portail de la bibliothèque',
+        'livresCatalogue' => $livresCatalogue,
+        'livresNouveautes' => $livresNouveautes,
+        'categories' => $categories,
+        'nbLivres' => $nbLivres,
+        'nbCategories' => $nbCategories,
+        'nbEmprunts' => $nbEmprunts,
+        'nbMembres' => $nbMembres,
+    ]);
+    include __DIR__ . '/../views/accueil.php';
 });
 
 Flight::route('GET /inscription', [AuthController::class, 'formulaireInscription']);
@@ -24,7 +43,18 @@ Flight::group('', function () {
 // Flight::route('GET /livres/ajouter', [LivreController::class, 'formulaireAjout'])->addMiddleware(GestionnaireMiddleware::class);
 // Flight::route('GET /admin/utilisateurs', [AdminController::class, 'liste'])->addMiddleware(AdminMiddleware::class);
 
+Flight::route('GET /admin/utilisateurs', [AdminController::class, 'liste'])->addMiddleware(AdminMiddleware::class);
+Flight::route('POST /admin/utilisateurs/@id:[0-9]+/role', [AdminController::class, 'changerRole'])->addMiddleware(AdminMiddleware::class);
+
+Flight::route('GET /emprunts/nouveau', [EmpruntController::class, 'formulaireNouveau'])->addMiddleware(GestionnaireMiddleware::class);
+Flight::route('POST /emprunts', [EmpruntController::class, 'enregistrer'])->addMiddleware(GestionnaireMiddleware::class);
+Flight::route('GET /emprunts/@id:[0-9]+', [EmpruntController::class, 'detail'])->addMiddleware(AuthMiddleware::class);
+Flight::route('POST /emprunts/@id:[0-9]+/lignes/@ligneId:[0-9]+/retour', [EmpruntController::class, 'retour'])->addMiddleware(GestionnaireMiddleware::class);
+
 Flight::map('notFound', function () {
+    http_response_code(404);
     Flight::response()->status(404);
-    afficher('erreurs/404', ['titre' => 'Page introuvable']);
+    $titre = 'Page introuvable — Biblio';
+    $pageCourante = '404';
+    include __DIR__ . '/../views/erreurs/404.php';
 });

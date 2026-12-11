@@ -563,19 +563,19 @@ class Emprunt {
 ```
 
 A3. Enregistrer un emprunt, branche `feature/emprunts`
-- [ ] Ajouter `Utilisateur::listerMembres(PDO $db)` (id, nom, email, rôle membre, triés par nom)
-- [ ] Créer la vue `app/views/emprunts/nouveau.php`
-    - [ ] Formulaire POST `/emprunts` : liste déroulante `membre_id`, cases `livre_ids[]` (livres disponibles), champ date `date_retour_prevue` (défaut +14 jours), champ caché `csrf`
-    - [ ] Pré-sélection depuis l'adresse (`?membre=ID`, `?livre=ID`) et conservation de la saisie en cas d'erreur
-    - [ ] Erreurs sous chaque champ + message général
-- [ ] Écrire `EmpruntController::formulaireNouveau()` et `EmpruntController::enregistrer()`
-    - [ ] Vérifier CSRF, membre valide, au moins un livre, date valide et non passée
-    - [ ] Appeler `Emprunt::creer(...)` avec la date en fin de journée (`23:59:59`)
-    - [ ] Attraper `RuntimeException` (livre pris entre-temps) : message clair, réafficher la liste à jour
-    - [ ] Succès : flash + redirection vers `/emprunts/{id}`
-- [ ] Brancher les routes avec `GestionnaireMiddleware`
-    - [ ] `GET /emprunts/nouveau`
-    - [ ] `POST /emprunts` (déclarer `/emprunts/nouveau` avant `/emprunts/@id`)
+- [x] Ajouter `Utilisateur::listerMembres(PDO $db)` (id, nom, email, rôle membre, triés par nom)
+- [x] Créer la vue `app/views/emprunts/nouveau.php`
+    - [x] Formulaire POST `/emprunts` : liste déroulante `membre_id`, cases `livre_ids[]` (livres disponibles), champ date `date_retour_prevue` (défaut +14 jours), champ caché `csrf`
+    - [x] Pré-sélection depuis l'adresse (`?membre=ID`, `?livre=ID`) et conservation de la saisie en cas d'erreur
+    - [x] Erreurs sous chaque champ + message général
+- [x] Écrire `EmpruntController::formulaireNouveau()` et `EmpruntController::enregistrer()`
+    - [x] Vérifier CSRF, membre valide, au moins un livre, date valide et non passée
+    - [x] Appeler `Emprunt::creer(...)` avec la date en fin de journée (`23:59:59`)
+    - [x] Attraper `RuntimeException` (livre pris entre-temps) : message clair, réafficher la liste à jour
+    - [x] Succès : flash + redirection vers `/emprunts/{id}`
+- [x] Brancher les routes avec `GestionnaireMiddleware`
+    - [x] `GET /emprunts/nouveau`
+    - [x] `POST /emprunts` (déclarer `/emprunts/nouveau` avant `/emprunts/@id`)
 - [ ] Tester : emprunt de 2 livres OK ; aucun livre coché = erreur ; double soumission simultanée refusée ; membre sur `/emprunts/nouveau` => 403
 
 **Code à écrire (A3)**
@@ -596,21 +596,21 @@ public static function listerMembres(PDO $db): array   // id, nom, email des com
 ```
 
 A4. Fiche d'un emprunt et retour d'un livre, branche `feature/emprunts`
-- [ ] Écrire `EmpruntController::detail(string $id)`
-    - [ ] `Flight::notFound()` si emprunt introuvable
-    - [ ] Si membre connecté et emprunt d'un autre : `Flight::notFound()` (ne rien révéler)
-    - [ ] Charger les lignes et afficher la vue
-- [ ] Écrire la vue `app/views/emprunts/fiche.php`
-    - [ ] En-tête : n° emprunt, membre (lien vers `/membres/ID` pour gestionnaire/admin), dates, statut en texte
-    - [ ] Tableau des lignes : titre (lien livre), auteur, retour (« Rendu le ... » ou « Non rendu »)
-    - [ ] Pour ligne non rendue (gestionnaire/admin seulement) : formulaire POST de retour avec CSRF + confirmation
-    - [ ] Lien retour vers `/emprunts` ou `/mes-emprunts` selon le rôle
-- [ ] Écrire `EmpruntController::retour(string $id, string $ligneId)`
-    - [ ] Vérifier CSRF et que la ligne appartient bien à l'emprunt
-    - [ ] Marquer le retour, flash succès, redirection vers la fiche
-- [ ] Brancher les routes
-    - [ ] `GET /emprunts/@id:[0-9]+` (AuthMiddleware)
-    - [ ] `POST /emprunts/@id:[0-9]+/lignes/@ligneId:[0-9]+/retour` (GestionnaireMiddleware)
+- [x] Écrire `EmpruntController::detail(string $id)`
+    - [x] `Flight::notFound()` si emprunt introuvable
+    - [x] Si membre connecté et emprunt d'un autre : `Flight::notFound()` (ne rien révéler)
+    - [x] Charger les lignes et afficher la vue
+- [x] Écrire la vue `app/views/emprunts/fiche.php`
+    - [x] En-tête : n° emprunt, membre (lien vers `/membres/ID` pour gestionnaire/admin), dates, statut en texte
+    - [x] Tableau des lignes : titre (lien livre), auteur, retour (« Rendu le ... » ou « Non rendu »)
+    - [x] Pour ligne non rendue (gestionnaire/admin seulement) : formulaire POST de retour avec CSRF + confirmation
+    - [x] Lien retour vers `/emprunts` ou `/mes-emprunts` selon le rôle
+- [x] Écrire `EmpruntController::retour(string $id, string $ligneId)`
+    - [x] Vérifier CSRF et que la ligne appartient bien à l'emprunt
+    - [x] Marquer le retour, flash succès, redirection vers la fiche
+- [x] Brancher les routes
+    - [x] `GET /emprunts/@id:[0-9]+` (AuthMiddleware)
+    - [x] `POST /emprunts/@id:[0-9]+/lignes/@ligneId:[0-9]+/retour` (GestionnaireMiddleware)
 - [ ] Tester : membre voit sa fiche sans bouton retour ; emprunt d'autrui => 404 ; retour rend le livre disponible ; tout rendu => statut « Terminé »
 
 **Code à écrire (A4)**
@@ -624,21 +624,21 @@ public static function retour(string $id, string $ligneId): void   // POST /empr
 ```
 
 A5. Gestion des comptes, branche `feature/comptes`
-- [ ] Créer la branche et les fichiers (`app/controllers/AdminController.php`, `app/views/admin/utilisateurs.php`)
-- [ ] Ajouter dans `app/models/Utilisateur.php`
-    - [ ] `lister(PDO $db, string $recherche = '')` : id, nom, email, role, email_verifie_le (jamais mot de passe/jetons), recherche LIKE, tri par nom
-    - [ ] `changerRole(PDO $db, int $id, string $role)`
-    - [ ] `compterAdmins(PDO $db)`
-- [ ] Créer la vue admin des utilisateurs
-    - [ ] Recherche (GET), tableau nom/e-mail/vérifié/rôle
-    - [ ] Formulaire POST changement de rôle (membre/gestionnaire/admin) + CSRF + confirmation, sauf sur sa propre ligne (« Vous »)
-    - [ ] Message « Aucun compte trouvé » si vide
-- [ ] Écrire `AdminController::liste()` et `AdminController::changerRole()`
-    - [ ] CSRF, rôle autorisé, refus d'auto-modification, compte existant, refus de retirer le dernier admin
-    - [ ] Flash succès : « Rôle modifié. Le changement sera effectif à la prochaine connexion de la personne. »
-- [ ] Brancher les routes avec `AdminMiddleware`
-    - [ ] `GET /admin/utilisateurs`
-    - [ ] `POST /admin/utilisateurs/@id:[0-9]+/role`
+- [x] Créer la branche et les fichiers (`app/controllers/AdminController.php`, `app/views/admin/utilisateurs.php`)
+- [x] Ajouter dans `app/models/Utilisateur.php`
+    - [x] `lister(PDO $db, string $recherche = '')` : id, nom, email, role, email_verifie_le (jamais mot de passe/jetons), recherche LIKE, tri par nom
+    - [x] `changerRole(PDO $db, int $id, string $role)`
+    - [x] `compterAdmins(PDO $db)`
+- [x] Créer la vue admin des utilisateurs
+    - [x] Recherche (GET), tableau nom/e-mail/vérifié/rôle
+    - [x] Formulaire POST changement de rôle (membre/gestionnaire/admin) + CSRF + confirmation, sauf sur sa propre ligne (« Vous »)
+    - [x] Message « Aucun compte trouvé » si vide
+- [x] Écrire `AdminController::liste()` et `AdminController::changerRole()`
+    - [x] CSRF, rôle autorisé, refus d'auto-modification, compte existant, refus de retirer le dernier admin
+    - [x] Flash succès : « Rôle modifié. Le changement sera effectif à la prochaine connexion de la personne. »
+- [x] Brancher les routes avec `AdminMiddleware`
+    - [x] `GET /admin/utilisateurs`
+    - [x] `POST /admin/utilisateurs/@id:[0-9]+/role`
 - [ ] Tester : gestionnaire => 403 ; admin change un rôle OK ; pas de formulaire sur sa propre ligne ; rôle inventé refusé
 
 **Code à écrire (A5)**

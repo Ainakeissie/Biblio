@@ -1,7 +1,7 @@
 <h2>Mon profil</h2>
 
 <h3>Mes informations</h3>
-<form method="post" action="/profil">
+<form method="post" action="/profil" onsubmit="var b=this.querySelector('button[type=\'submit\']'); if(b){b.disabled=true;b.textContent='Enregistrement en cours…';}">
     <input type="hidden" name="csrf" value="<?= e(csrfJeton()) ?>">
 
     <div>
@@ -24,7 +24,7 @@
 </form>
 
 <h3>Changer mon mot de passe</h3>
-<form method="post" action="/profil/mot-de-passe">
+<form method="post" action="/profil/mot-de-passe" onsubmit="var b=this.querySelector('button[type=\'submit\']'); if(b){b.disabled=true;b.textContent='Enregistrement en cours…';}">
     <input type="hidden" name="csrf" value="<?= e(csrfJeton()) ?>">
 
     <div>

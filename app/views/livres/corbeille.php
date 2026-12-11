@@ -31,7 +31,7 @@
                         <td><?= htmlspecialchars($livre->titre) ?></td>
                         <td><?= htmlspecialchars($livre->auteur) ?></td>
                         <td>
-                            <form method="post" action="/livres/<?= htmlspecialchars((string) $livre->id) ?>/restaurer">
+                            <form method="post" action="/livres/<?= htmlspecialchars((string) $livre->id) ?>/restaurer" onsubmit="var b=this.querySelector('button[type=\'submit\']'); if(b){b.disabled=true;b.textContent='Enregistrement en cours…';}">
                                 <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf'] ?? '') ?>">
                                 <button type="submit">Restaurer</button>
                             </form>
