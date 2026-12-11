@@ -35,6 +35,7 @@ class Livre
             $where .= ' AND l.categorie_id = :categorie_id';
             $params[':categorie_id'] = (int) $categorieId;
         }
+
         $page = max(1, $page);
         $parPage = max(1, $parPage);
         $offset = ($page - 1) * $parPage;
@@ -167,5 +168,12 @@ class Livre
                 ORDER BY l.archive_le DESC';
         $stmt = $db->query($sql);
         return $stmt->fetchAll(PDO::FETCH_CLASS, self::class);
+    }
+
+    public static function supprimerDefinitivement(PDO $db, int $id): void
+    {
+        $sql = 'DELETE FROM livre WHERE id = :id AND archive_le IS NOT NULL';
+        $stmt = $db->prepare($sql);
+        $stmt->execute([':id' => $id]);
     }
 }

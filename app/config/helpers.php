@@ -90,3 +90,21 @@ function libelleStatut($statut)
     }
     return (string) $statut;
 }
+
+function formatPrix($prix)
+{
+    if ($prix === null || $prix === '') {
+        return '-';
+    }
+    return number_format((int) $prix, 0, ',', ' ') . ' Ar';
+}
+
+function libelleStatutVente($statut)
+{
+    $libelles = [
+        'en_attente' => 'En attente',
+        'confirmee' => 'Confirmée',
+        'annulee' => 'Annulée',
+    ];
+    return $libelles[$statut] ?? (string) $statut;
+}

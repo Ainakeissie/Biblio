@@ -13,6 +13,38 @@ class AdminController
         ]);
     }
 
+    public static function journal(): void
+    {
+        $db = Flight::db();
+        $filtres = [
+            'action' => trim((string) ($_GET['action'] ?? '')),
+            'utilisateur_id' => (int) ($_GET['utilisateur_id'] ?? 0),
+            'date_debut' => trim((string) ($_GET['date_debut'] ?? '')),
+            'date_fin' => trim((string) ($_GET['date_fin'] ?? '')),
+        ];
+        $page = max(1, (int) ($_GET['page'] ?? 1));
+        $parPage = 20;
+
+        $total = AuditLog::compter($db, $filtres);
+        $nbPages = max(1, (int) ceil($total / $parPage));
+        if ($page > $nbPages) {
+            $page = $nbPages;
+        }
+        $journaux = AuditLog::lister($db, $filtres, $page, $parPage);
+        $actions = AuditLog::actions($db);
+        $utilisateurs = AuditLog::utilisateurs($db);
+
+        Flight::render('admin/journal', [
+            'journaux' => $journaux,
+            'actions' => $actions,
+            'utilisateurs' => $utilisateurs,
+            'filtres' => $filtres,
+            'page' => $page,
+            'nbPages' => $nbPages,
+            'total' => $total,
+        ]);
+    }
+
     public static function changerRole(string $id): void
     {
         csrfVerifier($_POST['csrf'] ?? null);

@@ -65,9 +65,11 @@ class AuthController
         csrfVerifier($_POST['csrf'] ?? '');
         $email = trim($_POST['email'] ?? '');
         $motDePasse = $_POST['mot_de_passe'] ?? '';
+        $db = Flight::db();
 
         $user = UtilisateurService::trouverParEmail($email);
         if ($user && $user->estBloque()) {
+            AuditLog::enregistrer($db, 'connexion_echouee', 'Compte bloqué', $email, (int) $user->id);
             self::afficherAutonome('auth/connexion', ['titre' => 'Connexion', 'erreur' => 'Compte bloque. Reessayez plus tard.']);
             return;
         }
