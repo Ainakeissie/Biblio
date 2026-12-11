@@ -123,7 +123,7 @@ class AuthController
         $email = trim($_POST['email'] ?? '');
         $user = Utilisateur::trouverParEmail(Flight::db(), $email);
         if ($user) {
-            $jeton = Utilisateur::creerJeton(Flight::db(), $user->id, 'reinitialisation', 30);
+            $jeton = Utilisateur::creerJeton(Flight::db(), $user->id, 'reinitialisation', 5);
             $lien = '/reinitialisation/' . $jeton;
             ecrireLien($email, $lien);
         }

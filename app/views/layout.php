@@ -38,5 +38,15 @@
     <main>
         <?php include $vueFichier; ?>
     </main>
+    <script>
+    document.addEventListener('submit', function (evenement) {
+        if (evenement.defaultPrevented) { return; }   // envoi annulé (confirm refusé)
+        var boutons = evenement.target.querySelectorAll('button[type=submit], input[type=submit]');
+        boutons.forEach(function (bouton) {
+            bouton.disabled = true;
+            if (bouton.tagName === 'BUTTON') { bouton.textContent = 'Enregistrement en cours…'; }
+        });
+    });
+    </script>
 </body>
 </html>

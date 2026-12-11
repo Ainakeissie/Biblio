@@ -21,7 +21,17 @@
     <?php if ($emprunt === null) { ?>
         <p>Emprunt introuvable.</p>
     <?php } else { ?>
+        <?php
+        $nbLignes = count($lignes);
+        $nbNonRendus = 0;
+        foreach ($lignes as $l) {
+            if (empty($l['date_retour'])) {
+                $nbNonRendus++;
+            }
+        }
+        ?>
         <h1>Emprunt n° <?= e((string) $emprunt->id) ?></h1>
+        <p><?= e((string) $nbLignes) ?> livre(s), dont <?= e((string) $nbNonRendus) ?> non rendu(s)</p>
 
         <p>
             Membre :

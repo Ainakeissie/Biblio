@@ -7,6 +7,11 @@ $db->exec('PRAGMA foreign_keys = ON');
 $comptes = [
     ['nom' => 'Gestionnaire', 'email' => 'gestionnaire@biblio.test', 'mot_de_passe' => 'gestionnaire123', 'role' => 'gestionnaire'],
     ['nom' => 'Admin', 'email' => 'admin@biblio.test', 'mot_de_passe' => 'admin123', 'role' => 'admin'],
+    ['nom' => 'Alice Membre', 'email' => 'alice@biblio.test', 'mot_de_passe' => 'membre123', 'role' => 'membre'],
+    ['nom' => 'Bruno Membre', 'email' => 'bruno@biblio.test', 'mot_de_passe' => 'membre123', 'role' => 'membre'],
+    ['nom' => 'Chloe Membre', 'email' => 'chloe@biblio.test', 'mot_de_passe' => 'membre123', 'role' => 'membre'],
+    ['nom' => 'David Membre', 'email' => 'david@biblio.test', 'mot_de_passe' => 'membre123', 'role' => 'membre'],
+    ['nom' => 'Emma Membre', 'email' => 'emma@biblio.test', 'mot_de_passe' => 'membre123', 'role' => 'membre'],
 ];
 
 foreach ($comptes as $compte) {
