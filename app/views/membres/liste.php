@@ -60,7 +60,7 @@ include __DIR__ . '/../partials/public_header.php';
                             <tbody>
                                 <?php foreach ($membres as $membre) { ?>
                                     <tr>
-                                        <td><strong><?= e((string) ($membre['nom'] ?? '')) ?></strong></td>
+                                        <td><a href="/membres/<?= e((string) ($membre['id'] ?? '')) ?>" class="biblio-table-link"><strong><?= e((string) ($membre['nom'] ?? '')) ?></strong></a></td>
                                         <td><?= e((string) ($membre['email'] ?? '')) ?></td>
                                         <td><?= e((string) ($membre['nb_en_cours'] ?? 0)) ?> / <?= e((string) ($membre['nb_total'] ?? 0)) ?></td>
                                     </tr>

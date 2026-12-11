@@ -10,4 +10,18 @@ class MembreController
             'recherche' => $recherche,
         ]);
     }
+
+    public static function detail(string $id): void
+    {
+        $membreId = (int) $id;
+        $membre = UtilisateurService::trouverMembre($membreId);
+        if ($membre === null) {
+            Flight::notFound();
+            return;
+        }
+        Flight::render('membres/detail', [
+            'membre' => $membre,
+            'emprunts' => EmpruntService::lister(['membre_id' => $membreId]),
+        ]);
+    }
 }

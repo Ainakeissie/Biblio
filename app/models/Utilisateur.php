@@ -147,6 +147,17 @@ class Utilisateur
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    public static function trouverMembre(PDO $db, int $id): ?array
+    {
+        $sql = "SELECT id, nom, email, email_verifie_le
+                FROM utilisateur
+                WHERE id = :id AND role = 'membre'";
+        $stmt = $db->prepare($sql);
+        $stmt->execute([':id' => $id]);
+        $membre = $stmt->fetch(PDO::FETCH_ASSOC);
+        return $membre === false ? null : $membre;
+    }
+
     public static function listerAvecEmprunts(PDO $db, string $recherche = ''): array
     {
         $sql = "SELECT u.id, u.nom, u.email,

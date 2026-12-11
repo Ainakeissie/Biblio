@@ -737,10 +737,10 @@ K4. Membres, branche `feature/membres`
 - [x] Liste des membres (`/membres`, GestionnaireMiddleware)
     - [x] Tableau : nom, e-mail, nombre d'emprunts en cours / total (requête préparée)
     - [x] Recherche par nom ou e-mail
-- [ ] Fiche membre (`/membres/@id`, GestionnaireMiddleware)
-    - [ ] Infos du membre + historique de ses emprunts (lien fiche emprunt, statut)
-    - [ ] Bouton « Enregistrer un emprunt » vers `/emprunts/nouveau?membre=ID`
-- [ ] Tester : membre/visiteur => 403 ; recherche OK ; fiche affiche l'historique
+- [x] Fiche membre (`/membres/@id`, GestionnaireMiddleware)
+    - [x] Infos du membre + historique de ses emprunts (lien fiche emprunt, statut)
+    - [x] Bouton « Enregistrer un emprunt » vers `/emprunts/nouveau?membre=ID`
+- [x] Tester : membre/visiteur => 403 ; recherche OK ; fiche affiche l'historique
 
 **Code à écrire (K4)**
 ```
