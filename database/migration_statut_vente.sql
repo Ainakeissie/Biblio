@@ -1,8 +1,9 @@
 PRAGMA foreign_keys = ON;
 
--- Étape 4 : statut des ventes (commandes) + historique
+-- vente existe déjà : ajout de sa nouvelle colonne avec ALTER TABLE.
 ALTER TABLE vente ADD COLUMN statut TEXT NOT NULL DEFAULT 'confirmee' CHECK (statut IN ('en_attente','confirmee','annulee'));
 
+-- L'historique est une nouvelle table.
 CREATE TABLE IF NOT EXISTS historique_statut_vente (
     id              INTEGER PRIMARY KEY AUTOINCREMENT,
     vente_id        INTEGER NOT NULL REFERENCES vente(id) ON DELETE CASCADE,

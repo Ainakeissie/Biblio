@@ -18,7 +18,7 @@ sqlite3 database/database.db < database/schema.sql
 php -S localhost:8000 -t public
 ```
 
-La commande `schema.sql` crée la base `database/database.db` et ses tables. C'est le schéma initial du projet ; il n'y a pas de gestionnaire de migrations dédié.
+La commande `schema.sql` crée la base `database/database.db` avec le schéma actuel. Les fichiers `migration_*.sql` conservent les étapes d'évolution du schéma pour les bases existantes ; ils s'appliquent manuellement, sans gestionnaire de migrations dédié.
 
 Ouvrir ensuite [http://localhost:8000](http://localhost:8000).
 

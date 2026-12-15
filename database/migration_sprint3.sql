@@ -1,10 +1,11 @@
 PRAGMA foreign_keys = ON;
 
--- 1. Prix et stock de vente des livres (prix en ariary, nombre entier)
+-- 1. Colonnes ajoutées à la table existante livre avec ALTER TABLE.
+-- Prix en ariary, nombre entier.
 ALTER TABLE livre ADD COLUMN prix INTEGER CHECK (prix IS NULL OR prix >= 0);
 ALTER TABLE livre ADD COLUMN stock_vente INTEGER NOT NULL DEFAULT 0 CHECK (stock_vente >= 0);
 
--- 2. Ventes : une vente contient plusieurs lignes
+-- 2. vente et ligne_vente sont de nouvelles tables.
 CREATE TABLE vente (
     id             INTEGER PRIMARY KEY AUTOINCREMENT,
     utilisateur_id INTEGER NOT NULL REFERENCES utilisateur(id),

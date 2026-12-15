@@ -62,6 +62,16 @@ class UtilisateurService
         return Utilisateur::listerMembres(Flight::db());
     }
 
+    public static function trouverMembre($id)
+    {
+        return Utilisateur::trouverMembre(Flight::db(), (int) $id);
+    }
+
+    public static function listerAvecEmprunts($recherche = '')
+    {
+        return Utilisateur::listerAvecEmprunts(Flight::db(), (string) $recherche);
+    }
+
     public static function lister($recherche = '')
     {
         return Utilisateur::lister(Flight::db(), (string) $recherche);
