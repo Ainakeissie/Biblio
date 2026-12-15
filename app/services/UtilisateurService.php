@@ -91,4 +91,9 @@ class UtilisateurService
     {
         return Utilisateur::compter(Flight::db());
     }
+
+    public static function compterMembres()
+    {
+        return Utilisateur::compterMembres(Flight::db());
+    }
 }

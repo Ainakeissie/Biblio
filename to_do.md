@@ -754,7 +754,7 @@ class MembreController {
 ```
 
 K5. Tableau de bord, branche `feature/tableau-de-bord`
-- [ ] Page `/tableau-de-bord` (GestionnaireMiddleware)
+- [x] Page `/tableau-de-bord` (GestionnaireMiddleware)
     - [ ] Indicateurs : nombre de livres, livres disponibles, livres empruntés, emprunts en cours, emprunts en retard, nombre de membres
     - [ ] Liste courte des emprunts en retard (membre, livre(s), date prévue) avec lien fiche
 - [ ] Requêtes SQL simples et préparées (COUNT / filtres), pas de logique dupliquée

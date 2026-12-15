@@ -176,4 +176,28 @@ class Livre
         $stmt = $db->prepare($sql);
         $stmt->execute([':id' => $id]);
     }
+
+    public static function compterDisponibles(PDO $db): int
+    {
+        $sql = "SELECT COUNT(*)
+                FROM livre l
+                WHERE l.archive_le IS NULL
+                  AND NOT EXISTS (
+                      SELECT 1 FROM ligne_emprunt le
+                      WHERE le.livre_id = l.id AND le.date_retour IS NULL
+                  )";
+        $stmt = $db->query($sql);
+        return (int) $stmt->fetchColumn();
+    }
+
+    public static function compterEmpruntes(PDO $db): int
+    {
+        $sql = "SELECT COUNT(DISTINCT le.livre_id)
+                FROM ligne_emprunt le
+                JOIN livre l ON l.id = le.livre_id
+                WHERE le.date_retour IS NULL
+                  AND l.archive_le IS NULL";
+        $stmt = $db->query($sql);
+        return (int) $stmt->fetchColumn();
+    }
 }

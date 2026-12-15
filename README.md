@@ -24,9 +24,10 @@ Ouvrir ensuite [http://localhost:8000](http://localhost:8000).
 
 ## Données de démonstration (facultatif)
 
-Pour charger les livres d'exemple, arrêter le serveur si nécessaire puis exécuter depuis la racine du projet :
+Pour charger les données d'exemple, créer d'abord les comptes de test, puis exécuter depuis la racine du projet :
 
 ```bash
+php database/creer_comptes_test.php
 sqlite3 database/database.db < database/seed.sql
 ```
 
@@ -35,9 +36,4 @@ Cette commande est à exécuter une seule fois sur une base vide. Pour recréer 
 ```bash
 rm database/database.db
 sqlite3 database/database.db < database/schema.sql
-```
-
-Login et role de base (Admin et gestionnaire)
-```
-php database/creer_comptes_test.php
 ```

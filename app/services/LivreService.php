@@ -78,4 +78,14 @@ class LivreService
     {
         Livre::supprimerDefinitivement(Flight::db(), (int) $id);
     }
+
+    public static function compterDisponibles()
+    {
+        return Livre::compterDisponibles(Flight::db());
+    }
+
+    public static function compterEmpruntes()
+    {
+        return Livre::compterEmpruntes(Flight::db());
+    }
 }
