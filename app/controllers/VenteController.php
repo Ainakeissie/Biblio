@@ -9,7 +9,7 @@ class VenteController
         $livreId = isset($_GET['livre']) ? (int) $_GET['livre'] : 0;
 
         $membres = Utilisateur::listerMembres($db);
-        $livres = Vente::livresAVendre($db);
+        $livres = CommandeModel::livresAVendre($db);
 
         $saisie = [
             'membre_id' => $membreId > 0 ? (string) $membreId : '',
@@ -53,7 +53,7 @@ class VenteController
         }
 
         $membres = Utilisateur::listerMembres($db);
-        $livres = Vente::livresAVendre($db);
+        $livres = CommandeModel::livresAVendre($db);
         $erreurs = self::valider($saisie, $membres, $livres);
 
         if (!empty($erreurs)) {
@@ -77,11 +77,11 @@ class VenteController
         }
 
         try {
-            $id = Vente::creer($db, (int) $saisie['membre_id'], (int) idConnecte(), $lignes);
+            $id = CommandeModel::creer($db, (int) $saisie['membre_id'], (int) idConnecte(), $lignes);
             flash('succes', 'Vente enregistrée');
             Flight::redirect('/ventes/' . $id);
         } catch (RuntimeException $e) {
-            $livres = Vente::livresAVendre($db);
+            $livres = CommandeModel::livresAVendre($db);
             $erreurs['general'] = 'Un des livres n\'est plus disponible en quantité suffisante. Vérifiez les stocks.';
             Flight::render('ventes/nouvelle', [
                 'membres' => $membres,
@@ -95,7 +95,7 @@ class VenteController
     public static function detail(string $id): void
     {
         $db = Flight::db();
-        $vente = Vente::trouver($db, (int) $id);
+        $vente = CommandeModel::trouver($db, (int) $id);
         if ($vente === null) {
             Flight::notFound();
             return;
@@ -107,9 +107,9 @@ class VenteController
             return;
         }
 
-        $lignes = Vente::lignes($db, (int) $id);
-        $historique = Vente::historique($db, (int) $id);
-        $statutsPossibles = Vente::statutsPossibles($vente->statut ?? 'confirmee');
+        $lignes = CommandeModel::lignes($db, (int) $id);
+        $historique = CommandeModel::historique($db, (int) $id);
+        $statutsPossibles = CommandeModel::statutsPossibles($vente->statut ?? 'confirmee');
 
         Flight::render('ventes/fiche', [
             'vente' => $vente,
@@ -128,7 +128,7 @@ class VenteController
         }
 
         $db = Flight::db();
-        $vente = Vente::trouver($db, (int) $id);
+        $vente = CommandeModel::trouver($db, (int) $id);
         if ($vente === null) {
             Flight::notFound();
             return;
@@ -136,7 +136,7 @@ class VenteController
 
         $nouveauStatut = trim((string) ($_POST['statut'] ?? ''));
         try {
-            Vente::changerStatut($db, (int) $id, $nouveauStatut, (int) idConnecte());
+            CommandeModel::changerStatut($db, (int) $id, $nouveauStatut, (int) idConnecte());
             flash('succes', 'Statut de la vente mis à jour.');
         } catch (RuntimeException $e) {
             flash('erreur', $e->getMessage());
