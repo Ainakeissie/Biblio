@@ -79,6 +79,11 @@ Flight::route('POST /ventes/@id:[0-9]+/statut', [VenteController::class, 'change
 Flight::route('POST /livres/@id:[0-9]+/supprimer', [LivreController::class, 'supprimerDefinitivement'])->addMiddleware(GestionnaireMiddleware::class);
 
 Flight::map('notFound', function () {
+    if (str_starts_with(Flight::request()->url, '/api')) {
+        Reponse::erreur('Route introuvable', 404);
+        return;
+    }
+
     http_response_code(404);
     Flight::response()->status(404);
     $titre = 'Page introuvable — Biblio';
