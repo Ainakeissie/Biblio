@@ -8,17 +8,17 @@ class VenteControllerV1
 
         // SQLite accepte LIMIT -1 pour retourner toutes les lignes.
         $ventes = CommandeModel::lister($db, '', [], -1, 0);
-        Flight::json($ventes);
+        Reponse::ok($ventes);
     }
 
     public static function lire(int $id): void
     {
         $vente = CommandeModel::trouver(Flight::db(), $id);
         if ($vente === null) {
-            Flight::json(['erreur' => 'Vente introuvable.'], 404);
+            Reponse::erreur('Vente introuvable', 404);
             return;
         }
 
-        Flight::json($vente);
+        Reponse::ok($vente);
     }
 }
