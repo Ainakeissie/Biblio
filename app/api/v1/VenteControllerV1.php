@@ -11,8 +11,9 @@ class VenteControllerV1
         Reponse::ok($ventes);
     }
 
-    public static function lire(int $id): void
+    public static function lire(string $id): void
     {
+        $id = (int) $id;
         $vente = CommandeModel::trouver(Flight::db(), $id);
         if ($vente === null) {
             Reponse::erreur('Vente introuvable', 404);
@@ -34,47 +35,16 @@ class VenteControllerV1
             return;
         }
 
-        $utilisateurId = filter_var($data['utilisateur_id'] ?? null, FILTER_VALIDATE_INT);
-        $lignes = $data['lignes'] ?? null;
-        $statut = $data['statut'] ?? CommandeModel::STATUT_CONFIRMEE;
-
-        if ($utilisateurId === false || $utilisateurId === null || $utilisateurId < 1) {
-            Reponse::erreur('utilisateur_id doit être un entier positif', 400);
+        $db = Flight::db();
+        $erreurs = CommandeModel::valider($db, $data, true);
+        if ($erreurs !== []) {
+            self::repondreErreursValidation($erreurs);
             return;
-        }
-        if (!is_array($lignes) || $lignes === []) {
-            Reponse::erreur('Ajoutez au moins une ligne de vente', 400);
-            return;
-        }
-        if (!in_array($statut, [CommandeModel::STATUT_EN_ATTENTE, CommandeModel::STATUT_CONFIRMEE], true)) {
-            Reponse::erreur('Statut initial invalide', 400);
-            return;
-        }
-
-        $livresVus = [];
-        foreach ($lignes as $ligne) {
-            if (!is_array($ligne)) {
-                Reponse::erreur('Chaque ligne doit contenir livre_id et quantite', 400);
-                return;
-            }
-
-            $livreId = filter_var($ligne['livre_id'] ?? null, FILTER_VALIDATE_INT);
-            $quantite = filter_var($ligne['quantite'] ?? null, FILTER_VALIDATE_INT);
-            if ($livreId === false || $livreId === null || $livreId < 1
-                || $quantite === false || $quantite === null || $quantite < 1) {
-                Reponse::erreur('Chaque ligne doit avoir un livre_id et une quantite positifs', 400);
-                return;
-            }
-            if (isset($livresVus[$livreId])) {
-                Reponse::erreur('Un même livre ne peut apparaître qu’une fois', 400);
-                return;
-            }
-            $livresVus[$livreId] = true;
         }
 
         try {
-            $db = Flight::db();
-            $id = CommandeModel::creer($db, (int) $utilisateurId, $acteurId, $lignes, $statut);
+            $statut = $data['statut'] ?? CommandeModel::STATUT_CONFIRMEE;
+            $id = CommandeModel::creer($db, (int) $data['utilisateur_id'], $acteurId, $data['lignes'], $statut);
             $vente = CommandeModel::trouver($db, $id);
             Flight::response()->header('Location', '/api/v1/ventes/' . $id);
             Reponse::ok($vente, 201);
@@ -85,8 +55,9 @@ class VenteControllerV1
         }
     }
 
-    public static function modifier(int $id): void
+    public static function modifier(string $id): void
     {
+        $id = (int) $id;
         // Les lignes et les prix sont des instantanés de vente ; seul le statut
         // peut changer, via la machine à états du modèle Vente.
         $acteurId = self::acteurGestionnaire();
@@ -106,17 +77,15 @@ class VenteControllerV1
             return;
         }
 
-        $nouveauStatut = $data['statut'] ?? null;
-        if (!is_string($nouveauStatut) || $nouveauStatut === '') {
-            Reponse::erreur('Le champ statut est obligatoire', 400);
+        $erreurs = CommandeModel::valider($db, $data, false, (string) $vente->statut);
+        if ($erreurs !== []) {
+            self::repondreErreursValidation($erreurs);
             return;
         }
+
+        $nouveauStatut = $data['statut'];
         if ($nouveauStatut === $vente->statut) {
             Reponse::ok($vente);
-            return;
-        }
-        if (!in_array($nouveauStatut, CommandeModel::statutsPossibles($vente->statut), true)) {
-            Reponse::erreur('Transition de statut non autorisée', 400);
             return;
         }
 
@@ -128,8 +97,9 @@ class VenteControllerV1
         }
     }
 
-    public static function supprimer(int $id): void
+    public static function supprimer(string $id): void
     {
+        $id = (int) $id;
         // Une suppression annule la vente afin de restituer le stock et garder
         // l'historique, au lieu d'effacer la trace comptable.
         $acteurId = self::acteurGestionnaire();
@@ -165,6 +135,15 @@ class VenteControllerV1
         }
 
         return $data;
+    }
+
+    private static function repondreErreursValidation(array $erreurs): void
+    {
+        $messages = [];
+        foreach ($erreurs as $champ => $message) {
+            $messages[] = $champ . ' : ' . $message;
+        }
+        Reponse::erreur(implode('; ', $messages), 400);
     }
 
     private static function acteurGestionnaire(): ?int

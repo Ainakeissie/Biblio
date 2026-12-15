@@ -130,6 +130,106 @@ class Vente
         return $db->query($sql)->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    private static function entierPositif($valeur): ?int
+    {
+        if (!is_int($valeur) && !is_string($valeur)) {
+            return null;
+        }
+
+        $entier = filter_var($valeur, FILTER_VALIDATE_INT);
+        return $entier !== false && $entier > 0 ? $entier : null;
+    }
+
+    /**
+     * Valide les données d'une création de vente ou d'un changement de statut.
+     * Les erreurs sont indexées par champ pour être réutilisées par les pages
+     * HTML et par l'API.
+     */
+    public static function valider(PDO $db, array $data, bool $creation = false, ?string $statutActuel = null): array
+    {
+        $erreurs = [];
+
+        if ($creation) {
+            $utilisateurId = self::entierPositif($data['utilisateur_id'] ?? null);
+            if ($utilisateurId === null) {
+                $erreurs['utilisateur_id'] = 'entier positif attendu';
+            } else {
+                $stmt = $db->prepare("SELECT 1 FROM utilisateur WHERE id = :id AND role = 'membre'");
+                $stmt->execute([':id' => $utilisateurId]);
+                if (!$stmt->fetchColumn()) {
+                    $erreurs['utilisateur_id'] = 'membre introuvable';
+                }
+            }
+
+            $lignes = $data['lignes'] ?? null;
+            if (!is_array($lignes) || $lignes === []) {
+                $erreurs['lignes'] = 'au moins une ligne de vente est obligatoire';
+            } else {
+                $idsVus = [];
+                $erreursLignes = [];
+                $stmtLivre = $db->prepare('SELECT titre, prix, stock_vente FROM livre WHERE id = :id AND archive_le IS NULL');
+
+                foreach ($lignes as $index => $ligne) {
+                    $numero = (int) $index + 1;
+                    if (!is_array($ligne)) {
+                        $erreursLignes[] = 'ligne ' . $numero . ' : objet attendu';
+                        continue;
+                    }
+
+                    $livreId = self::entierPositif($ligne['livre_id'] ?? null);
+                    $quantite = self::entierPositif($ligne['quantite'] ?? null);
+                    if ($livreId === null) {
+                        $erreursLignes[] = 'ligne ' . $numero . ' : livre_id doit être un entier positif';
+                        continue;
+                    }
+                    if ($quantite === null) {
+                        $erreursLignes[] = 'ligne ' . $numero . ' : quantite doit être un entier positif';
+                        continue;
+                    }
+                    if (isset($idsVus[$livreId])) {
+                        $erreursLignes[] = 'ligne ' . $numero . ' : un même livre ne peut apparaître qu’une fois';
+                        continue;
+                    }
+                    $idsVus[$livreId] = true;
+
+                    $stmtLivre->execute([':id' => $livreId]);
+                    $livre = $stmtLivre->fetch(PDO::FETCH_ASSOC);
+                    if (!$livre || $livre['prix'] === null) {
+                        $erreursLignes[] = 'ligne ' . $numero . ' : livre introuvable ou non disponible à la vente';
+                        continue;
+                    }
+                    if ($quantite > (int) $livre['stock_vente']) {
+                        $erreursLignes[] = 'ligne ' . $numero . ' : stock insuffisant pour « ' . $livre['titre'] . ' » (stock : ' . (int) $livre['stock_vente'] . ')';
+                    }
+                }
+
+                if ($erreursLignes !== []) {
+                    $erreurs['lignes'] = implode('; ', $erreursLignes);
+                }
+            }
+
+            $statut = array_key_exists('statut', $data) ? $data['statut'] : self::STATUT_CONFIRMEE;
+            if (!is_string($statut) || !in_array($statut, [self::STATUT_EN_ATTENTE, self::STATUT_CONFIRMEE], true)) {
+                $erreurs['statut'] = 'statut initial invalide';
+            }
+
+            return $erreurs;
+        }
+
+        $nouveauStatut = $data['statut'] ?? null;
+        if (!is_string($nouveauStatut) || $nouveauStatut === '') {
+            $erreurs['statut'] = 'obligatoire';
+        } elseif (!in_array($nouveauStatut, [self::STATUT_EN_ATTENTE, self::STATUT_CONFIRMEE, self::STATUT_ANNULEE], true)) {
+            $erreurs['statut'] = 'valeur inconnue';
+        } elseif ($statutActuel === null) {
+            $erreurs['statut'] = 'statut actuel introuvable';
+        } elseif ($nouveauStatut !== $statutActuel && !in_array($nouveauStatut, self::TRANSITIONS[$statutActuel] ?? [], true)) {
+            $erreurs['statut'] = 'transition de statut non autorisée';
+        }
+
+        return $erreurs;
+    }
+
     public static function creer($db, $utilisateurId, $enregistrePar, $lignes, $statut = self::STATUT_CONFIRMEE)
     {
         $db->beginTransaction();

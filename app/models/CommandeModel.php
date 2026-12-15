@@ -47,6 +47,11 @@ class CommandeModel
         return Vente::livresAVendre($db);
     }
 
+    public static function valider(PDO $db, array $data, bool $creation = false, ?string $statutActuel = null): array
+    {
+        return Vente::valider($db, $data, $creation, $statutActuel);
+    }
+
     public static function creer($db, $utilisateurId, $enregistrePar, $lignes, $statut = self::STATUT_CONFIRMEE)
     {
         return Vente::creer($db, $utilisateurId, $enregistrePar, $lignes, $statut);

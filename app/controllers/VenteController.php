@@ -43,9 +43,11 @@ class VenteController
         $quantites = (array) ($_POST['quantite'] ?? []);
         $nb = max(count($livreIds), count($quantites));
         for ($i = 0; $i < $nb; $i++) {
+            $livreId = $livreIds[$i] ?? '';
+            $quantite = $quantites[$i] ?? '';
             $saisie['lignes'][] = [
-                'livre_id' => trim((string) ($livreIds[$i] ?? '')),
-                'quantite' => trim((string) ($quantites[$i] ?? '')),
+                'livre_id' => is_scalar($livreId) ? trim((string) $livreId) : '',
+                'quantite' => is_scalar($quantite) ? trim((string) $quantite) : '',
             ];
         }
         if (empty($saisie['lignes'])) {
@@ -54,7 +56,28 @@ class VenteController
 
         $membres = Utilisateur::listerMembres($db);
         $livres = CommandeModel::livresAVendre($db);
-        $erreurs = self::valider($saisie, $membres, $livres);
+        $lignesAValider = [];
+        foreach ($saisie['lignes'] as $ligne) {
+            // Une ligne sans livre est une ligne de formulaire laissée vide.
+            if ($ligne['livre_id'] === '') {
+                continue;
+            }
+            $lignesAValider[] = $ligne;
+        }
+        $erreursModele = CommandeModel::valider($db, [
+            'utilisateur_id' => $saisie['membre_id'],
+            'lignes' => $lignesAValider,
+        ], true);
+        $erreurs = [];
+        foreach ($erreursModele as $champ => $message) {
+            if ($champ === 'utilisateur_id') {
+                $erreurs['membre_id'] = $message === 'membre introuvable'
+                    ? 'Choisissez un membre valide.'
+                    : 'Choisissez un membre.';
+            } else {
+                $erreurs[$champ] = $message;
+            }
+        }
 
         if (!empty($erreurs)) {
             Flight::render('ventes/nouvelle', [
@@ -66,15 +89,12 @@ class VenteController
             return;
         }
 
-        $lignes = [];
-        foreach ($saisie['lignes'] as $ligne) {
-            $livreId = (int) $ligne['livre_id'];
-            $quantite = (int) $ligne['quantite'];
-            if ($livreId <= 0 || $quantite <= 0) {
-                continue;
-            }
-            $lignes[] = ['livre_id' => $livreId, 'quantite' => $quantite];
+        $lignes = $lignesAValider;
+        foreach ($lignes as &$ligne) {
+            $ligne['livre_id'] = (int) $ligne['livre_id'];
+            $ligne['quantite'] = (int) $ligne['quantite'];
         }
+        unset($ligne);
 
         try {
             $id = CommandeModel::creer($db, (int) $saisie['membre_id'], (int) idConnecte(), $lignes);
@@ -145,50 +165,4 @@ class VenteController
         Flight::redirect('/ventes/' . (int) $id);
     }
 
-    private static function valider(array $saisie, array $membres, array $livres): array
-    {
-        $erreurs = [];
-
-        $membreId = (int) ($saisie['membre_id'] ?? 0);
-        $idsMembres = array_map(function ($m) { return (int) $m['id']; }, $membres);
-        if ($membreId <= 0 || !in_array($membreId, $idsMembres, true)) {
-            $erreurs['membre_id'] = 'Choisissez un membre.';
-        }
-
-        $livresParId = [];
-        foreach ($livres as $livre) {
-            $livresParId[(int) $livre['id']] = $livre;
-        }
-
-        $lignesValides = [];
-        $vu = [];
-        foreach ($saisie['lignes'] as $index => $ligne) {
-            $livreId = (int) ($ligne['livre_id'] ?? 0);
-            $quantite = (int) ($ligne['quantite'] ?? 0);
-            if ($livreId <= 0 && ($ligne['quantite'] === '' || $quantite <= 0)) {
-                continue; // ligne vide ignorée
-            }
-            if ($livreId <= 0 || !isset($livresParId[$livreId])) {
-                $erreurs['lignes'] = 'Choisissez un livre à vendre valide pour chaque ligne.';
-                continue;
-            }
-            if (isset($vu[$livreId])) {
-                $erreurs['lignes'] = 'Le même livre ne peut pas apparaître deux fois.';
-                continue;
-            }
-            $vu[$livreId] = true;
-            $stock = (int) $livresParId[$livreId]['stock_vente'];
-            if ($quantite < 1 || $quantite > $stock) {
-                $erreurs['lignes'] = 'Quantité invalide pour « ' . $livresParId[$livreId]['titre'] . ' » (stock : ' . $stock . ').';
-                continue;
-            }
-            $lignesValides[] = $ligne;
-        }
-
-        if (empty($lignesValides) && empty($erreurs['lignes'])) {
-            $erreurs['lignes'] = 'Ajoutez au moins une ligne de vente.';
-        }
-
-        return $erreurs;
-    }
 }
