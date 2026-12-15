@@ -14,11 +14,14 @@ Exécuter ces commandes depuis la racine du projet :
 
 ```bash
 composer install
-sqlite3 database/database.db < database/migration_sprint1.sql
+sqlite3 -bail database/database.db < database/migration_sprint1.sql
+sqlite3 -bail database/database.db < database/migration_sprint2.sql
+sqlite3 -bail database/database.db < database/migration_sprint3.sql
+sqlite3 -bail database/database.db < database/migration_statut_vente.sql
 php -S localhost:8000 -t public
 ```
 
-La commande `schema.sql` crée la base `database/database.db` avec le schéma actuel. Les fichiers `migration_*.sql` conservent les étapes d'évolution du schéma pour les bases existantes ; ils s'appliquent manuellement, sans gestionnaire de migrations dédié.
+Appliquer ces migrations dans cet ordre sur une base vide. Pour une base existante, n'exécuter que les migrations qu'elle n'a pas encore reçues.
 
 Ouvrir ensuite [http://localhost:8000](http://localhost:8000).
 
@@ -28,12 +31,7 @@ Pour charger les données d'exemple, créer d'abord les comptes de test, puis ex
 
 ```bash
 php database/creer_comptes_test.php
-sqlite3 database/database.db < database/seed.sql
+sqlite3 -bail database/database.db < database/seed.sql
 ```
 
-Cette commande est à exécuter une seule fois sur une base vide. Pour recréer la base et rejouer le schéma depuis zéro :
-
-```bash
-rm database/database.db
-sqlite3 database/database.db < database/schema.sql
-```
+Créer les comptes et charger les seeds une seule fois, après les migrations.

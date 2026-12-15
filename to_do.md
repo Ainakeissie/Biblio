@@ -755,10 +755,10 @@ class MembreController {
 
 K5. Tableau de bord, branche `feature/tableau-de-bord`
 - [x] Page `/tableau-de-bord` (GestionnaireMiddleware)
-    - [ ] Indicateurs : nombre de livres, livres disponibles, livres empruntés, emprunts en cours, emprunts en retard, nombre de membres
-    - [ ] Liste courte des emprunts en retard (membre, livre(s), date prévue) avec lien fiche
-- [ ] Requêtes SQL simples et préparées (COUNT / filtres), pas de logique dupliquée
-- [ ] Tester : chiffres cohérents avec les données ; page réservée gestionnaire/admin
+    - [x] Indicateurs : nombre de livres, livres disponibles, livres empruntés, emprunts en cours, emprunts en retard, nombre de membres
+    - [x] Liste courte des emprunts en retard (membre, livre(s), date prévue) avec lien fiche
+- [x] Requêtes SQL simples et préparées (COUNT / filtres), pas de logique dupliquée
+- [x] Tester : chiffres cohérents avec les données ; page réservée gestionnaire/admin
 
 **Code à écrire (K5)**
 ```

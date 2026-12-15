@@ -34,3 +34,17 @@ CREATE TABLE emprunt (
     date_retour_prevue TEXT NOT NULL,
     date_retour        TEXT
 );
+
+CREATE TABLE audit_log (
+    id             INTEGER PRIMARY KEY AUTOINCREMENT,
+    date_action    TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),
+    utilisateur_id INTEGER REFERENCES utilisateur(id),
+    action         TEXT NOT NULL,
+    cible          TEXT,
+    details        TEXT,
+    ip             TEXT
+);
+
+CREATE INDEX idx_audit_date ON audit_log (date_action);
+CREATE INDEX idx_audit_action ON audit_log (action);
+CREATE INDEX idx_audit_utilisateur ON audit_log (utilisateur_id);
