@@ -14,7 +14,7 @@ Exécuter ces commandes depuis la racine du projet :
 
 ```bash
 composer install
-sqlite3 database/database.db < database/schema.sql
+sqlite3 database/database.db < database/migration_sprint1.sql
 php -S localhost:8000 -t public
 ```
 
