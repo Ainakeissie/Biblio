@@ -215,6 +215,12 @@ class Utilisateur
         return (int) $stmt->fetchColumn();
     }
 
+    public static function compterMembres(PDO $db): int
+    {
+        $stmt = $db->query("SELECT COUNT(*) FROM utilisateur WHERE role = 'membre'");
+        return (int) $stmt->fetchColumn();
+    }
+
     public static function effacerVerification(PDO $db, int $id): void
     {
         $stmt = $db->prepare('UPDATE utilisateur SET email_verifie_le = NULL WHERE id = :id');

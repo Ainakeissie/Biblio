@@ -1,5 +1,7 @@
 PRAGMA foreign_keys = ON;
 
+BEGIN;
+
 -- 1. Colonnes ajoutées à la table existante livre avec ALTER TABLE.
 -- Prix en ariary, nombre entier.
 ALTER TABLE livre ADD COLUMN prix INTEGER CHECK (prix IS NULL OR prix >= 0);
@@ -25,3 +27,5 @@ CREATE TABLE ligne_vente (
 -- Accélèrent « Mes achats » et le filtre par période
 CREATE INDEX idx_vente_membre ON vente (utilisateur_id);
 CREATE INDEX idx_vente_date ON vente (date_vente);
+
+COMMIT;
